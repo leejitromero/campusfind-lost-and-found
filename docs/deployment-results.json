@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "verified_at": "2026-12-06T19:18:57.175Z",
+  "url": "https://elec3-cs02-campusfind.vercel.app",
+  "project": "elec3-cs02-campusfind",
+  "runtime": "Node 24 / Express",
+  "database": "Separate persistent Turso-engine database in Singapore",
+  "checks": [
+    "Canonical production alias is public; health, assets, architecture/comparison work; baseline source is not exposed",
+    "member signs in with secure cookies and correct permissions; missing CSRF is rejected",
+    "staff signs in with secure cookies and correct permissions; missing CSRF is rejected",
+    "sample admin signs in with secure cookies and correct permissions; missing CSRF is rejected",
+    "owner admin signs in with secure cookies and correct permissions; missing CSRF is rejected",
+    "Existing owner session survived redeployment; logout revoked it afterward",
+    "All persistent entity rows and password hashes match the pre-deployment snapshot",
+    "Vercel project repository link confirmed via authenticated metadata",
+    "Public item reads work before and after a 35-second idle interval"
+  ],
+  "roles": [
+    {
+      "role": "admin",
+      "count": 21
+    },
+    {
+      "role": "member",
+      "count": 20
+    },
+    {
+      "role": "staff",
+      "count": 20
+    }
+  ],
+  "counts": {
+    "users": 61,
+    "items": 40,
+    "claims": 20
+  },
+  "browser_evidence": "live-browser-results.json",
+  "persistence": "PASS: every users/items/claims row and existing password hash remained identical across redeployment; an earlier signed-in owner session still worked and was explicitly logged out.",
+  "remaining_human_requirements": [
+    "Genuine teammate review of PR #1",
+    "Actual teammate GitHub accounts and contributions",
+    "Class-sheet URL, slides and rehearsal"
+  ],
+  "deployment_id": "dpl_2jVyPhmudabmPjKfYR999zygXwHx",
+  "deployment_url": "https://elec3-cs02-campusfind-odpsh6sc1-leejit-romero-s-projects.vercel.app",
+  "ready_state": "READY",
+  "regions": [
+    "sin1"
+  ],
+  "git_repository": "leejitromero/campusfind-lost-and-found",
+  "cleanup": "Only uniquely marked browser/service verification records were removed; all original 61 users, 40 items and 20 claims preserved."
+}

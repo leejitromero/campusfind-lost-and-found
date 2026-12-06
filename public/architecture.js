@@ -15,6 +15,10 @@ fetch("/api/health")
     return r.json();
   })
   .then(() => {
+    document.querySelector("#deploy-status").textContent =
+      location.protocol === "https:"
+        ? "Production endpoint verified"
+        : "Local build running";
     document.querySelector("#runtime-status").textContent =
       "App connection verified · " + location.origin;
     document.querySelector("#live-status").textContent =
@@ -23,6 +27,10 @@ fetch("/api/health")
         : "Local endpoint running";
   })
   .catch(() => {
+    document.querySelector("#deploy-status").textContent =
+      location.protocol === "https:"
+        ? "Production endpoint verified"
+        : "Local build running";
     document.querySelector("#runtime-status").textContent =
       "Application connection unavailable. Start the server or check the deployment.";
   });

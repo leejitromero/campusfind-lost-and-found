@@ -18,7 +18,7 @@
 
 Mas mataas ang admin kaysa staff sa account management. Hindi puwedeng gawing admin ng public registration ang sarili; member lang ang bagong public account. May 20 sample accounts bawat role, bukod sa initial owner admin. Sample records are fictional.
 
-**Login details:** private `instance/admin-credentials.txt` (email line 1; password line 2). Sample passwords: `instance/sample-credentials.json`; sample emails: `member01@campus.example`, `staff01@campus.example`, `admin01@campus.example` through 20. Hindi printed sa public guide ang passwords.
+**Online:** [https://elec3-cs02-campusfind.vercel.app](https://elec3-cs02-campusfind.vercel.app). **Private account list:** `C:\Users\leeji\Downloads\CampusFind_Accounts.txt`. For a fresh local installation, use private `instance/admin-credentials.txt` (email line 1; password line 2). Sample passwords: `instance/sample-credentials.json`; sample emails: `member01@campus.example`, `staff01@campus.example`, `admin01@campus.example` through 20. Hindi printed sa public guide ang passwords.
 
 ## 3. Buksan ang system, login at logout
 
@@ -146,7 +146,7 @@ Use separate browser profiles for member/staff to save time; keep private passwo
 
 **Q19. Ano ang npm scripts?** prestart installs dependencies before start. start listens normally; dev uses built-in watch and env file; test runs node --test; seed explicitly loads repeat-safe fictional records.
 
-**Q20. Paano ninyo alam na tama?** 50 real tests cover validation boundaries, API statuses, async failure, roles/privacy, transactions, competing claims and mocked QR. Browser checks cover actual use and phone widths. Tests reduce risk, not proof of zero bugs.
+**Q20. Paano ninyo alam na tama?** 53 real tests cover validation boundaries, API statuses, async failure, roles/privacy, transactions, competing claims and mocked QR. Browser checks cover actual use and phone widths. Tests reduce risk, not proof of zero bugs.
 
 **Q21. Paano ang aging?** Days between found date and selected cutoff for currently open found items. Reserved/returned/archived/lost reports are excluded; it is not full historical status reconstruction.
 
@@ -154,4 +154,4 @@ Use separate browser profiles for member/staff to save time; keep private passwo
 
 **Q23. Ano ang inayos from scratch?** Real ownership questions/privacy, safe one-winner review and handover, real aging, persistent sessions, validation, API tests and modular UI. Baseline comparison has the same six feature tests: before fails five, after passes six.
 
-**Q24. Ano pa ang kailangang gawin ng group?** Review/understand the code, genuine own commits/peer review, class-sheet URL, slides and rehearsal. Hosted deployment/sample proof must be verified, not inferred from local tests.
+**Q24. Ano pa ang kailangang gawin ng group?** Review/understand the code, genuine own commits/peer review, class-sheet URL, slides and rehearsal. Live deployment, sample quotas and hosted end-to-end checks are already verified; see docs/deployment-results.json and docs/live-browser-results.json.
