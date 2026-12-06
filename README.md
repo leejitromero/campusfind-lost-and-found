@@ -2,7 +2,7 @@
 
 A Node.js campus workspace for found/lost reports, private ownership verification, accountable staff review and confirmed item handover.
 
-**Live URL:** deployment pending database authentication. Local: http://localhost:3000. **Case:** ELEC3 CS-02. Product screens use CampusFind branding. Team: Jit Lee S. Romero, Kentwinsley R. Maravilla, Cristopher T. Domantay.
+**Live URL:** production publication pending private environment setup. **Repository:** [campusfind-lost-and-found](https://github.com/leejitromero/campusfind-lost-and-found). Proposed follow-ups: [PR #1](https://github.com/leejitromero/campusfind-lost-and-found/pull/1). Local: http://localhost:3000. **Case:** ELEC3 CS-02. Product screens use CampusFind branding. Team: Jit Lee S. Romero, Kentwinsley R. Maravilla, Cristopher T. Domantay.
 
 ## 2. Problem, objectives and intended users
 
@@ -182,7 +182,7 @@ Run **npm run seed** explicitly against the intended database. It is repeat-safe
 | items | 40: 32 found, 8 lost |
 | claims | 20: 4 approved, 4 returned, 4 rejected, 8 pending |
 
-Test logins: `member01@campus.example`, `staff01@campus.example`, `admin01@campus.example` (through 20 for each role). Passwords are in the private account file; no reusable passwords are built into source or README. The owner uses `admin@campus.local` and its private owner file. All sample names and details are made up; developer credits are actual supplied names. Local sample counts alone do not prove the required **live** quota; hosted provisioning/verification must be completed separately.
+Test logins: `member01@campus.example`, `staff01@campus.example`, `admin01@campus.example` (through 20 for each role). Passwords are in the private account file; no reusable passwords are built into source or README. The owner uses `admin@campus.local` and its private owner file. All sample names and details are made up; developer credits are actual supplied names. The separate cloud database now also has 61 users, 40 items and 20 claims, with integrity and repeat-seed verification: [cloud-results.json](docs/cloud-results.json). [Actual cloud service checks](docs/cloud-flow-results.json) cover roles, approval/handover and rollback with cleaned temporary fixtures. Production publication and hosted UI verification remain pending; cloud service checks are not hosted browser proof.
 
 ## 12. Testing and evidence
 
@@ -194,7 +194,7 @@ npm run browser
 npm audit
 ```
 
-**50 tests passed** using node:test: real production validators; positive/invalid/boundary dates/lengths/aging; async resolved/rejected operations; privacy/roles; HTTP status/JSON contracts; duplicate/self claims; competing approvals; review/handover distinction; transaction rollback; hashed passwords; CSV injection escaping; repeat-safe seeding; mocked QR timeout/failure/cache paths. External services are mocked in unit tests. Tests create isolated in-memory databases and HTTP test ports, never change the operational database.
+**50 tests passed** locally and GitHub CI passed Node 22/24 for the environment-template fix ([run](https://github.com/leejitromero/campusfind-lost-and-found/actions/runs/47659375026)). The fix is on a review branch awaiting genuine peer review. Tests use node:test: real production validators; positive/invalid/boundary dates/lengths/aging; async resolved/rejected operations; privacy/roles; HTTP status/JSON contracts; duplicate/self claims; competing approvals; review/handover distinction; transaction rollback; hashed passwords; CSV injection escaping; repeat-safe seeding; mocked QR timeout/failure/cache paths. External services are mocked in unit tests. Tests create isolated in-memory databases and HTTP test ports, never change the operational database.
 
 Actual output: [test-results.txt](docs/test-results.txt). [Browser results](docs/browser-results.json): 25 populated page/viewport checks (320/390/768/1280/1440), new faculty registration/login, found report, private claim, staff approval, actual handover, edit/delete, report/CSV and logout; zero JavaScript errors on the successful run. Node Playwright uses installed Edge; change its channel if another browser is used. Browser automation and visual inspection do not certify full accessibility compliance.
 
@@ -202,7 +202,7 @@ Screenshot: [actual test terminal output](docs/evidence/tests.png). Screenshot f
 
 ## 13. Deployment
 
-Target: Vercel Express with a **separate persistent Turso-engine database**, Singapore. Current account/deployment progress: [DEPLOYMENT.md](DEPLOYMENT.md). A public live URL and live end-to-end/sample-quota verification are still required until that document records completion.
+Target: Vercel Express with a **separate persistent Turso-engine database**, Singapore. Current account/deployment progress: [DEPLOYMENT.md](DEPLOYMENT.md). The separate free Starter database is provisioned in Singapore with overages disabled; real cloud service/transaction checks pass. Production environment setup, public deployment and hosted end-to-end browser proof are still required until that document records completion.
 
 Build: npm run build. Entrypoint: src/app.js. Install: npm ci --include=dev so the CSS compiler is available; no Python build. `vercel.json` prepares region/configuration and main-branch deployment. Secrets belong only in private Production environment settings. Keep local/preview credentials separate from production. Deploying code never resets records.
 

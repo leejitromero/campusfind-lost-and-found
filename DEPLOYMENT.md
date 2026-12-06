@@ -1,6 +1,6 @@
 # CampusFind deployment and maintenance
 
-Current state: local implementation/tests/browser verification complete; hosted database authentication and live deployment are being prepared. This is a separate project from Coop Ledger; do not reuse its database, app tokens or Vercel project.
+Current state: local implementation, 50 tests, Node 22/24 CI, browser verification and actual cloud sample provisioning are complete. Vercel project **leejit-romero-s-projects/elec3-cs02-campusfind** exists; private Production environment setup/public deployment remain pending. Database: **elec3-cs02-campusfind**, group campusfind, Singapore, Starter free with overages disabled. Counts: 61 users (21 admin, 20 staff, 20 member), 40 items, 20 claims. Evidence: docs/cloud-results.json and docs/cloud-flow-results.json. This is a separate project from Coop Ledger; do not reuse its database, app tokens or Vercel project.
 
 ## Local commands
 
