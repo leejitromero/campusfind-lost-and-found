@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#152d32" />
+    <title>CampusFind · Lost & found, together</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a href="#content" class="skip">Skip to content</a>
+    <aside id="sidebar">
+      <a class="brand" href="/" aria-label="CampusFind overview"
+        ><span class="brand-mark">c<span>f</span></span
+        ><span
+          >Campus<span class="brand-light">Find</span
+          ><small>A LITTLE LOST. A LOT OF HOPE.</small></span
+        ></a
+      >
+      <div class="workspace">
+        <span class="campus-avatar">C</span>
+        <div>Campus community<small>Lost & found office</small></div>
+        <i></i>
+      </div>
+      <nav aria-label="Main navigation">
+        <p class="nav-label">YOUR WORKSPACE</p>
+        <button data-view="home" class="nav active">
+          <span data-icon="grid"></span>Overview</button
+        ><button data-view="items" class="nav">
+          <span data-icon="search"></span>Browse items</button
+        ><button data-view="report" class="nav">
+          <span data-icon="plus"></span>Report an item</button
+        ><button data-view="claims" class="nav" id="claims-nav">
+          <span data-icon="shield"></span
+          ><span id="claims-label">My claims</span></button
+        ><button data-view="reports" class="nav staff-only" hidden>
+          <span data-icon="chart"></span>Aging report</button
+        ><button data-view="users" class="nav admin-only" hidden>
+          <span data-icon="users"></span>Manage accounts
+        </button>
+        <div class="sidebar-divider"></div>
+        <p class="nav-label">PROJECT RESOURCES</p>
+        <a href="/architecture" class="nav"
+          ><span data-icon="layers"></span>System architecture</a
+        ><a href="/compare" class="nav"
+          ><span data-icon="compare"></span>Before & after</a
+        >
+      </nav>
+      <div class="sidebar-tip">
+        <span data-icon="heart"></span
+        ><strong>Someone is looking for it.</strong>
+        <p>A thoughtful report can make someone’s day a little better.</p>
+      </div>
+      <div id="profile" class="profile"></div>
+    </aside>
+    <div id="scrim" hidden></div>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <button
+            id="menu"
+            class="icon-button"
+            aria-label="Open navigation"
+            aria-expanded="false"
+          >
+            <span data-icon="menu"></span></button
+          ><span>Workspace</span><span class="slash">/</span
+          ><strong id="page-label">Overview</strong>
+        </div>
+        <div class="top-actions">
+          <span class="connection"><i></i>Campus lost & found</span
+          ><button id="account-button" class="button small">Sign in</button>
+        </div>
+      </header>
+      <main id="content" tabindex="-1" aria-live="polite">
+        <div class="loading">Loading your campus workspace…</div>
+      </main>
+      <footer class="app-footer">
+        <span
+          >CampusFind <span class="footer-dot">·</span> A place for things to
+          find their people.</span
+        ><span
+          >Developed by Jit Lee S. Romero · Kentwinsley R. Maravilla ·
+          Cristopher T. Domantay</span
+        >
+      </footer>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialog-title">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow" id="dialog-kicker">CAMPUS COMMUNITY</p>
+          <h2 id="dialog-title"></h2>
+        </div>
+        <button class="icon-button" id="close-dialog" aria-label="Close dialog">
+          ×
+        </button>
+      </div>
+      <div id="dialog-body"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>

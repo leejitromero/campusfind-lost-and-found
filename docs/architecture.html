@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CampusFind · System architecture</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/architecture.css" />
+    <script src="/architecture.js" defer></script>
+  </head>
+  <body>
+    <main class="architecture">
+      <header>
+        <div>
+          <p class="kicker">CAMPUSFIND / HOW IT WORKS</p>
+          <h1>System architecture</h1>
+          <p>
+            A campus workspace that connects lost property to its rightful owner
+            through private ownership answers, accountable staff review and
+            confirmed handover.
+          </p>
+        </div>
+        <button id="theme-toggle" aria-label="Switch light or dark mode">
+          Switch theme ◐
+        </button>
+      </header>
+      <nav>
+        <a href="/">← Back to workspace</a
+        ><a href="/compare">View before & after ↗</a>
+      </nav>
+      <section class="legend">
+        <span class="status live">Live · built & running</span
+        ><span class="status inactive">Inactive · set up, not switched on</span
+        ><span class="status simulated">Simulated · fictional data</span
+        ><span class="status planned"
+          >Planned · not built / not configured</span
+        >
+      </section>
+      <p class="runtime" id="runtime-status">
+        Checking the application connection…
+      </p>
+      <section class="layer">
+        <div class="layer-title">
+          <b>01</b>
+          <h2>People & permissions</h2>
+          <span class="status live">Built</span>
+        </div>
+        <div class="cards">
+          <article>
+            <h3>Campus members</h3>
+            <p>
+              Students and faculty report items, search, answer ownership
+              questions and track only their own claims.
+            </p>
+          </article>
+          <article>
+            <h3>Office / security staff</h3>
+            <p>
+              Compare answers with private custody notes. Review claims, confirm
+              handover and export current aging inventory.
+            </p>
+          </article>
+          <article>
+            <h3>Administrators</h3>
+            <p>
+              All staff actions plus create and deactivate accounts. Staff
+              cannot manage users.
+            </p>
+          </article>
+        </div>
+      </section>
+      <div class="connector">Browser · HTTPS · session cookie</div>
+      <section class="layer">
+        <div class="layer-title">
+          <b>02</b>
+          <h2>Hosting & delivery</h2>
+          <span class="status planned" id="hosting-status"
+            >Vercel deployment prepared</span
+          >
+        </div>
+        <div class="cards two">
+          <article>
+            <h3>Node.js / Express on Vercel</h3>
+            <p>
+              src/app.js exports the app handler. Singapore function region.
+              Production requires HTTPS, stable secrets and persistent remote
+              storage.
+            </p>
+          </article>
+          <article>
+            <h3>Local development</h3>
+            <p>
+              npm start installs then starts; npm run dev watches changes.
+              Native Node environment loading. No Python runtime or processing.
+            </p>
+          </article>
+        </div>
+      </section>
+      <div class="connector">HTML · compiled Tailwind CSS · ES modules</div>
+      <section class="layer">
+        <div class="layer-title">
+          <b>03</b>
+          <h2>Frontend</h2>
+          <span class="status live">Built</span>
+        </div>
+        <div class="cards">
+          <article>
+            <h3>Community workspace</h3>
+            <p>
+              Dashboard, filters, report form, item detail and private claim
+              form. Original SVG illustrations when a photo URL is absent.
+            </p>
+          </article>
+          <article>
+            <h3>Staff workspace</h3>
+            <p>
+              Ownership review, handover confirmation and aging buckets/CSV.
+              Role-aware navigation with phone drawer.
+            </p>
+          </article>
+          <article>
+            <h3>Interaction states</h3>
+            <p>
+              Loading, empty, success and error feedback; labels, keyboard focus
+              and reduced-motion support.
+            </p>
+          </article>
+        </div>
+      </section>
+      <div class="connector">
+        fetch → /api resource routes · JSON · CSRF token
+      </div>
+      <section class="layer">
+        <div class="layer-title">
+          <b>04</b>
+          <h2>Backend</h2>
+          <span class="status live">Built</span>
+        </div>
+        <div class="cards">
+          <article>
+            <h3>Middleware</h3>
+            <p>
+              Helmet, JSON body limits, persistent sessions, origin/CSRF guards,
+              member/staff/admin authorization and consistent JSON errors.
+            </p>
+          </article>
+          <article>
+            <h3>Routes & services</h3>
+            <p>
+              src/routes.js orchestrates auth.js, items.js and qr.js. Services
+              validate inputs, protect privacy and enforce status transitions.
+            </p>
+          </article>
+          <article>
+            <h3>Asynchronous work</h3>
+            <p>
+              Async scrypt, fetch with timeouts, serialized SQL transactions.
+              Local SQLite runs in a worker so database operations do not block
+              the HTTP event loop.
+            </p>
+          </article>
+        </div>
+      </section>
+      <div class="connector">
+        Parameterized SQL · transaction commit / rollback
+      </div>
+      <section class="layer">
+        <div class="layer-title">
+          <b>05</b>
+          <h2>Persistent data</h2>
+          <span class="status live">Schema built</span>
+        </div>
+        <div class="cards two">
+          <article>
+            <h3>SQLite local / Turso hosted</h3>
+            <p>
+              Main tables: users → items → claims. Sessions stores hashed
+              session tokens; migrations prevents repeated sample loading.
+              Passwords are salted scrypt hashes.
+            </p>
+          </article>
+          <article>
+            <h3>Integrity & confidentiality</h3>
+            <p>
+              One approved/returned claim per item. Approval reserves; handover
+              returns. Claim history prevents destructive edits. Private notes
+              are withheld from public and unrelated member responses.
+            </p>
+          </article>
+        </div>
+      </section>
+      <div class="connector">
+        Server-side HTTPS · bounded fetch · 24-hour QR image cache
+      </div>
+      <section class="layer">
+        <div class="layer-title">
+          <b>06</b>
+          <h2>External integration</h2>
+          <span class="status live">Integrated</span>
+        </div>
+        <div class="cards two">
+          <article>
+            <h3>goQR / QRServer</h3>
+            <p>
+              Keyless PNG generation for the public item URL. Backend checks
+              status/image format, applies a timeout, caches success and reports
+              friendly failures. The provider receives only an item URL, not
+              ownership answers.
+            </p>
+            <a href="https://goqr.me/api/doc/create-qr-code/"
+              >Official API documentation ↗</a
+            >
+          </article>
+          <article>
+            <h3>No payment provider</h3>
+            <p>
+              This system collects no money. A QR tag identifies an item report;
+              scanning it never proves ownership or approves a claim.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="plain">
+        <p class="kicker">FROM DEVELOPMENT TO DELIVERY</p>
+        <h2>Build & deployment pipeline</h2>
+        <div class="pipeline">
+          <span>Local Node development<br /><b>Built</b></span
+          ><i>→</i><span>GitHub + CI<br /><b id="git-status">Prepared</b></span
+          ><i>→</i
+          ><span
+            >Tailwind build + Vercel<br /><b id="deploy-status"
+              >Configured for deployment</b
+            ></span
+          ><i>→</i
+          ><span
+            >Public HTTPS URL<br /><b id="live-status"
+              >Pending verification</b
+            ></span
+          >
+        </div>
+        <p>
+          Credentials stay in private environment settings. Sample data is
+          loaded explicitly; deployments never reset the database.
+        </p>
+      </section>
+      <div class="flows">
+        <section class="plain">
+          <p class="kicker">RUNTIME FLOW A</p>
+          <h2>Publish a found item</h2>
+          <ol>
+            <li>
+              Signed-in member/staff enters category, campus location and public
+              description.
+            </li>
+            <li>
+              Two ownership questions and private custody notes accompany the
+              report.
+            </li>
+            <li>Server checks session, CSRF and all required fields.</li>
+            <li>SQL saves the item with a generated reference.</li>
+            <li>
+              Public search shows safe metadata; staff/reporter can access
+              private notes.
+            </li>
+          </ol>
+        </section>
+        <section class="plain">
+          <p class="kicker">RUNTIME FLOW B</p>
+          <h2>Verify and return</h2>
+          <ol>
+            <li>Another member submits both answers plus ownership proof.</li>
+            <li>Staff compare evidence with hidden custody notes.</li>
+            <li>
+              Approval atomically reserves the item and rejects competing
+              pending claims.
+            </li>
+            <li>Staff confirm identity and physical release separately.</li>
+            <li>
+              Claim/item become returned; the item leaves the unclaimed aging
+              inventory.
+            </li>
+          </ol>
+        </section>
+      </div>
+      <section class="plain limitations">
+        <h2>Limits & not built yet</h2>
+        <p>
+          Cloud photo uploads, outbound email and automated identity scoring are
+          not built. Optional photo URLs remain external images. Staff
+          verification is a human decision, not guaranteed identity proof. Aging
+          uses current item status at a selected age cutoff, not historical
+          inventory reconstruction. Fictional seed data is marked simulated; it
+          is not evidence of real campus returns.
+        </p>
+      </section>
+      <footer>
+        Developed by Jit Lee S. Romero · Kentwinsley R. Maravilla · Cristopher
+        T. Domantay
+      </footer>
+    </main>
+  </body>
+</html>

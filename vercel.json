@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build",
+  "regions": ["sin1"],
+  "functions": {
+    "src/app.js": {
+      "maxDuration": 60,
+      "includeFiles": "{docs/**,public/**,src/db/schema.sql}"
+    }
+  },
+  "git": { "deploymentEnabled": { "main": true } }
+}

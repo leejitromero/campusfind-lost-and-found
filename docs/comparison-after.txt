@@ -1,0 +1,14 @@
+✔ shared contract accepts complete ownership evidence (5.549ms)
+✔ shared contract rejects a missing first ownership answer (0.7414ms)
+✔ shared contract rejects a missing second ownership answer (2.0534ms)
+✔ shared contract rejects vague proof (0.5049ms)
+✔ shared contract rejects non-string evidence (0.478ms)
+✔ shared contract trims surrounding whitespace (0.4954ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 258.7577

@@ -1,0 +1,9 @@
+node_modules
+instance
+.env*
+!.env.example
+.git
+ai-slop
+test
+scripts/browser.js
+scripts/package.js

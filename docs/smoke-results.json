@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "runtime": "v24.19.0",
+  "results": [
+    {
+      "command": "npm start",
+      "status": "PASS",
+      "check": "Actual local server and database health returned 200."
+    },
+    {
+      "command": "npm run dev",
+      "status": "PASS",
+      "check": "Actual local server and database health returned 200."
+    }
+  ]
+}

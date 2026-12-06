@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CampusFind · Before & after</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/architecture.css" />
+    <script src="/compare.js" defer></script>
+  </head>
+  <body>
+    <main class="architecture">
+      <header>
+        <div>
+          <p class="kicker">CAMPUSFIND / ENGINEERING THE EXPERIENCE</p>
+          <h1>Better by design. Safer by review.</h1>
+          <p>
+            A separate, accepted AI first pass compared with the engineered
+            campus workspace. The original uploaded starter is a different
+            artifact; the baseline source is never served publicly.
+          </p>
+        </div>
+      </header>
+      <nav>
+        <a href="/">← Back to workspace</a
+        ><a href="/architecture">System architecture ↗</a>
+      </nav>
+      <section class="plain">
+        <h2>The same screen, with a different standard.</h2>
+        <p>
+          Choose a matched viewport or the ownership-verification feature. These
+          are captured screenshots, not live placeholder panels.
+        </p>
+        <label for="comparison-view">Comparison</label>
+        <select id="comparison-view">
+          <option value="desktop">Desktop · 1440 × 1000 viewport</option>
+          <option value="mobile">Phone · 390 × 844 viewport</option>
+          <option value="feature">Ownership verification feature</option>
+        </select>
+        <div class="flows">
+          <article>
+            <p class="kicker">BEFORE · ACCEPTED FIRST PASS</p>
+            <img
+              id="before-image"
+              src="/evidence/before-desktop.png"
+              alt="Unreviewed first-pass dashboard"
+            />
+            <p>
+              Static metrics, no real search, weak proof validation and broken
+              phone width.
+            </p>
+          </article>
+          <article>
+            <p class="kicker">AFTER · ENGINEERED WORKSPACE</p>
+            <img
+              id="after-image"
+              src="/evidence/after-desktop.png"
+              alt="Engineered CampusFind dashboard"
+            />
+            <p>
+              Database-backed screens, private ownership evidence, role checks
+              and deliberate states.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="plain">
+        <h2>One feature. The same six tests.</h2>
+        <p>
+          Ownership evidence: both answers are required, proof must be specific,
+          types and lengths are checked, and surrounding whitespace is
+          normalized. The same contract tests run against ai-slop/feature.js and
+          src/utils/validation.js.
+        </p>
+        <div class="cards two">
+          <article>
+            <h3>Before</h3>
+            <p>
+              Accepts input without checks. Only the complete-input test passes;
+              five contract tests fail.
+            </p>
+          </article>
+          <article>
+            <h3>After</h3>
+            <p>
+              Six contract tests pass. Additional API/domain tests cover
+              authorization, competing claims and handover.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="plain">
+        <h2>What changed</h2>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr>
+                <td>Code structure / readability</td>
+                <td>
+                  Separate routes, middleware, services and reusable UI
+                  components.
+                </td>
+              </tr>
+              <tr>
+                <td>Validation / error handling</td>
+                <td>
+                  Server-side rules, typed fields and friendly JSON errors.
+                </td>
+              </tr>
+              <tr>
+                <td>Security</td>
+                <td>
+                  Private proof, hashed passwords, session/CSRF guards and
+                  staff-only review.
+                </td>
+              </tr>
+              <tr>
+                <td>Accessibility / responsiveness</td>
+                <td>
+                  Labels, focus, native dialogs, reduced motion and phone
+                  navigation.
+                </td>
+              </tr>
+              <tr>
+                <td>Performance</td>
+                <td>
+                  Async work, worker-based local SQL and bounded cached external
+                  calls.
+                </td>
+              </tr>
+              <tr>
+                <td>Tests / documentation</td>
+                <td>
+                  Actual contract/domain/API tests, evidence and complete setup
+                  instructions.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <footer>
+        Developed by Jit Lee S. Romero · Kentwinsley R. Maravilla · Cristopher
+        T. Domantay
+      </footer>
+    </main>
+  </body>
+</html>

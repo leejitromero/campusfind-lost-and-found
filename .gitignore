@@ -1,0 +1,14 @@
+node_modules/
+.env*
+!.env.example
+instance/
+.vercel/
+*.db
+*.db-*
+*.sqlite*
+*.log
+coverage/
+test-results/
+
+.vercel
+.env*

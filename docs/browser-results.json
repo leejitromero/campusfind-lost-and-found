@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Public search uses real title/category/location data",
+    "Staff posts a found item with two ownership questions and private notes",
+    "New faculty account registers, signs in immediately and sees only its own private claim",
+    "Private staff review approves one claim, reserves the item, then confirms actual handover",
+    "Actual UI edit/delete for a history-free report",
+    "25 populated page/viewport checks at 320,390,768,1280,1440px",
+    "Actual external QR check: QR ready · live",
+    "Sign out removes access to private records"
+  ],
+  "errors": [],
+  "data_scope": "Isolated in-memory SQLite; no operational data changed.",
+  "external_qr": "QR ready · live"
+}

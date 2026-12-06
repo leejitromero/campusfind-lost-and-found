@@ -1,0 +1,33 @@
+{
+  "name": "campusfind",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "prestart": "npm install",
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "test": "node --test",
+    "seed": "node src/db/seed.js",
+    "postinstall": "node scripts/setup.js && npm run build",
+    "build": "npx @tailwindcss/cli -i public/source.css -o public/style.css --minify",
+    "verify": "node scripts/verify.js",
+    "compare": "node scripts/compare.js",
+    "browser": "node scripts/browser.js",
+    "package": "node scripts/package.js"
+  },
+  "dependencies": {
+    "@tursodatabase/serverless": "1.4.1",
+    "express": "5.3.0",
+    "helmet": "8.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5",
+    "fflate": "0.8.3"
+  }
+}

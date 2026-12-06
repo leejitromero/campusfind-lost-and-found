@@ -1,0 +1,26 @@
+﻿@base = http://localhost:3000
+# Use your REST client's cookie jar. Obtain csrf from /api/auth/me after your own login.
+# Never save a real password/token in this tracked file.
+
+GET {{base}}/api/health
+
+### Public safe item search
+GET {{base}}/api/items?report_type=found&status=open&category=Bags
+
+### Form metadata
+GET {{base}}/api/meta
+
+### Sign-in template (replace locally in a private copy)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"email":"staff01@campus.example","password":"REPLACE_IN_PRIVATE_COPY"}
+
+### Current role and CSRF token, after login
+GET {{base}}/api/auth/me
+
+### Staff aging, after authenticated login
+GET {{base}}/api/reports/aging?minimum=30
+
+### Export, same filters
+GET {{base}}/api/reports/aging.csv?minimum=30
