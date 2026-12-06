@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "scope": "Actual Turso-engine database; Node service integration, not hosted UI writes",
+  "checks": [
+    "Owner admin and sample staff/member credentials verified against actual remote hashes",
+    "Actual remote claim/review transaction, duplicate review rejection, reservation and separate handover pass",
+    "Actual remote aging exclusion and history-free edit/delete pass",
+    "Actual remote rollback restores the original row"
+  ],
+  "counts_before_and_after": {
+    "users": 61,
+    "items": 40,
+    "claims": 20
+  },
+  "cleanup": "Only this run’s marked temporary records were removed; sample records and owner were preserved."
+}

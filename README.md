@@ -2,7 +2,7 @@
 
 A Node.js campus workspace for found/lost reports, private ownership verification, accountable staff review and confirmed item handover.
 
-**Live URL:** deployment pending database authentication. Local: http://localhost:3000. **Case:** ELEC3 CS-02. Product screens use CampusFind branding. Team: Jit Lee S. Romero, Kentwinsley R. Maravilla, Cristopher T. Domantay.
+**Live URL:** [Open CampusFind](https://elec3-cs02-campusfind.vercel.app). **Repository:** [campusfind-lost-and-found](https://github.com/leejitromero/campusfind-lost-and-found). Verified source: [fix/deployment-readiness](https://github.com/leejitromero/campusfind-lost-and-found/tree/fix/deployment-readiness). [PR #1](https://github.com/leejitromero/campusfind-lost-and-found/pull/1) needs a genuine teammate review before merge. Local: http://localhost:3000. **Case:** ELEC3 CS-02. Product screens use CampusFind branding. Team: Jit Lee S. Romero, Kentwinsley R. Maravilla, Cristopher T. Domantay.
 
 ## 2. Problem, objectives and intended users
 
@@ -30,7 +30,7 @@ Illustrations are original SVG category artwork, not photographs of actual recov
 
 | Area | Implementation |
 |---|---|
-| Language/runtime | JavaScript ES Modules; Node >=22.16.0, developed on 24.19.0 |
+| Language/runtime | JavaScript ES Modules; Node 22.16+ or 24.x LTS, developed on 24.19.0 |
 | Web framework | Express 5.3.0 |
 | Database | Native Node SQLite in a worker locally; Turso-engine SQL-over-HTTP for Vercel |
 | Frontend | Semantic HTML, original CSS components, Tailwind 4.3.5 compiled locally, vanilla ES-module JavaScript |
@@ -44,7 +44,7 @@ The supplied PDF explicitly requires `node --test`, so npm test uses Node's buil
 
 ## 5. System architecture
 
-Open [/architecture](http://localhost:3000/architecture), source [docs/architecture.html](docs/architecture.html). It contains the status legend, six connected layers, deployment pipeline, two runtime flows, limitations and a light/dark toggle.
+Open [/architecture](https://elec3-cs02-campusfind.vercel.app/architecture), source [docs/architecture.html](docs/architecture.html). It contains the status legend, six connected layers, deployment pipeline, two runtime flows, limitations and a light/dark toggle.
 
 ```mermaid
 flowchart TD
@@ -182,7 +182,7 @@ Run **npm run seed** explicitly against the intended database. It is repeat-safe
 | items | 40: 32 found, 8 lost |
 | claims | 20: 4 approved, 4 returned, 4 rejected, 8 pending |
 
-Test logins: `member01@campus.example`, `staff01@campus.example`, `admin01@campus.example` (through 20 for each role). Passwords are in the private account file; no reusable passwords are built into source or README. The owner uses `admin@campus.local` and its private owner file. All sample names and details are made up; developer credits are actual supplied names. Local sample counts alone do not prove the required **live** quota; hosted provisioning/verification must be completed separately.
+Test logins: `member01@campus.example`, `staff01@campus.example`, `admin01@campus.example` (through 20 for each role). Passwords are in the private account file; no reusable passwords are built into source or README. The owner uses `admin@campus.local` and its private owner file. All sample names and details are made up; developer credits are actual supplied names. The separate cloud database now also has 61 users, 40 items and 20 claims, with integrity and repeat-seed verification: [cloud-results.json](docs/cloud-results.json). [Actual cloud service checks](docs/cloud-flow-results.json) cover roles, approval/handover and rollback with cleaned temporary fixtures. The public Vercel app also passed actual hosted browser checks: [live-browser-results.json](docs/live-browser-results.json). Four existing logins (member, staff, sample admin and owner) and online role permissions were verified separately in [deployment-results.json](docs/deployment-results.json).
 
 ## 12. Testing and evidence
 
@@ -194,23 +194,23 @@ npm run browser
 npm audit
 ```
 
-**50 tests passed** using node:test: real production validators; positive/invalid/boundary dates/lengths/aging; async resolved/rejected operations; privacy/roles; HTTP status/JSON contracts; duplicate/self claims; competing approvals; review/handover distinction; transaction rollback; hashed passwords; CSV injection escaping; repeat-safe seeding; mocked QR timeout/failure/cache paths. External services are mocked in unit tests. Tests create isolated in-memory databases and HTTP test ports, never change the operational database.
+**53 tests passed** locally, including remote stream expiry, transaction stream isolation and no blind write retries. GitHub CI runs Node 22/24 on the review branch; see [Actions](https://github.com/leejitromero/campusfind-lost-and-found/actions). The fix is on a review branch awaiting genuine peer review. Tests use node:test: real production validators; positive/invalid/boundary dates/lengths/aging; async resolved/rejected operations; privacy/roles; HTTP status/JSON contracts; duplicate/self claims; competing approvals; review/handover distinction; transaction rollback; hashed passwords; CSV injection escaping; repeat-safe seeding; mocked QR timeout/failure/cache paths. External services are mocked in unit tests. Tests create isolated in-memory databases and HTTP test ports, never change the operational database.
 
 Actual output: [test-results.txt](docs/test-results.txt). [Browser results](docs/browser-results.json): 25 populated page/viewport checks (320/390/768/1280/1440), new faculty registration/login, found report, private claim, staff approval, actual handover, edit/delete, report/CSV and logout; zero JavaScript errors on the successful run. Node Playwright uses installed Edge; change its channel if another browser is used. Browser automation and visual inspection do not certify full accessibility compliance.
 
-Screenshot: [actual test terminal output](docs/evidence/tests.png). Screenshot files are captured evidence, not invented PASS graphics. Only re-run browser checks against an isolated test database.
+Screenshot: [actual test terminal output](docs/evidence/tests.png). Screenshot files are captured evidence, not invented PASS graphics. The repeatable npm run browser command uses an isolated test database. The separate hosted check used uniquely marked temporary records and removed only those records after verification; the original 61 users, 40 items and 20 claims remained.
 
 ## 13. Deployment
 
-Target: Vercel Express with a **separate persistent Turso-engine database**, Singapore. Current account/deployment progress: [DEPLOYMENT.md](DEPLOYMENT.md). A public live URL and live end-to-end/sample-quota verification are still required until that document records completion.
+Live on Vercel Express with a **separate persistent Turso-engine database**, Singapore. [Deployment evidence](docs/deployment-results.json) and [hosted browser evidence](docs/live-browser-results.json) record actual checks. Private Production settings are configured; the GitHub repository is connected. The database uses the existing free Starter plan with overages disabled. Maintenance and rollback: [DEPLOYMENT.md](DEPLOYMENT.md).
 
-Build: npm run build. Entrypoint: src/app.js. Install: npm ci --include=dev so the CSS compiler is available; no Python build. `vercel.json` prepares region/configuration and main-branch deployment. Secrets belong only in private Production environment settings. Keep local/preview credentials separate from production. Deploying code never resets records.
+Build: npm run build. Entrypoint: src/app.js. Install: npm ci --include=dev so the CSS compiler is available; no Python build. `vercel.json` prepares region/configuration and main-branch deployment. Secrets belong only in private Production environment settings. Keep local/preview credentials separate from production. Deploying code never resets records. Remote standalone SQL operations use fresh streams; a transaction retains one stream until commit/rollback and then closes it. This avoids reusing expired idle streams and enables foreign-key checks on each fresh connection. Uncertain writes are surfaced without automatic replay; see the [Turso stream lifecycle](https://github.com/tursodatabase/turso/blob/main/serverless/PROTOCOL.md#45-expiry).
 
 [Vercel Express guide](https://vercel.com/docs/frameworks/backend/express), [Hobby plan](https://vercel.com/docs/plans/hobby), [Turso JS reference](https://github.com/tursodatabase/turso-docs/blob/main/sdk/ts/reference.mdx), [Turso pricing](https://turso.tech/pricing). Free plans/limits can change. No paid upgrade is authorized or needed for this school demo. Temporary function files are not a durable database; app startup enforces remote storage on Vercel.
 
 ## 14. AI first pass versus engineered comparison
 
-Accepted prompt/source: [ai-slop/PROMPT.md](ai-slop/PROMPT.md). This intentionally unreviewed first pass was generated during this session, separate from the supplied starter. Never expose its source or run its server publicly. [Compare page](http://localhost:3000/compare) shows matched screenshots: desktop 1440×1000 and phone 390×844 viewports plus ownership feature.
+Accepted prompt/source: [ai-slop/PROMPT.md](ai-slop/PROMPT.md). This intentionally unreviewed first pass was generated during this session, separate from the supplied starter. Never expose its source or run its server publicly. [Compare page](https://elec3-cs02-campusfind.vercel.app/compare) shows matched screenshots: desktop 1440×1000 and phone 390×844 viewports plus ownership feature.
 
 | Area | Accepted first pass | Engineered system |
 |---|---|---|
@@ -222,7 +222,7 @@ Accepted prompt/source: [ai-slop/PROMPT.md](ai-slop/PROMPT.md). This intentional
 | Accessibility | Unlabeled input; no focus design | Labels, semantic landmarks, native dialogs, focus and reduced motion |
 | Responsiveness | 1100px minimum width | Phone drawer, stacked forms and contained tables |
 | Performance | Placeholder records | Async work, local worker DB, cache and lazy images |
-| Tests | Same six tests: 1 pass / 5 fail | Same six pass; full 50 tests pass |
+| Tests | Same six tests: 1 pass / 5 fail | Same six pass; full 53 tests pass |
 | Documentation | No usage or operating guide | Complete README, architecture, evidence and Taglish guide |
 
 Actual same-test outputs: [before](docs/comparison-before.txt) / [after](docs/comparison-after.txt), run by scripts/compare.js against both claimFields implementations. It does not claim the whole app existed in the baseline.

@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "database": "Separate Turso-engine database in Singapore",
+  "created": true,
+  "counts": {
+    "users": 61,
+    "items": 40,
+    "claims": 20
+  },
+  "roles": [
+    {
+      "role": "admin",
+      "count": 21
+    },
+    {
+      "role": "member",
+      "count": 20
+    },
+    {
+      "role": "staff",
+      "count": 20
+    }
+  ],
+  "repeat_seed": "No additional records",
+  "data": "Fictional samples only; existing owner preserved",
+  "verified_date": "2026-12-06"
+}

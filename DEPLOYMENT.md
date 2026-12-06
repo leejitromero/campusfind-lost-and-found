@@ -1,10 +1,10 @@
 # CampusFind deployment and maintenance
 
-Current state: local implementation/tests/browser verification complete; hosted database authentication and live deployment are being prepared. This is a separate project from Coop Ledger; do not reuse its database, app tokens or Vercel project.
+Live URL: **[https://elec3-cs02-campusfind.vercel.app](https://elec3-cs02-campusfind.vercel.app)**. Vercel project **leejit-romero-s-projects/elec3-cs02-campusfind** is deployed with private Production settings and its separate GitHub repository connected. 53 local tests pass; actual hosted browser checks passed registration, posting, private claims, review, handover, edit/delete, reports, QR and 25 page/viewport combinations. Database: **elec3-cs02-campusfind**, group campusfind, Singapore, Starter free with overages disabled. Counts: 61 users (21 admin, 20 staff, 20 member), 40 items, 20 claims. Evidence: docs/cloud-results.json, docs/cloud-flow-results.json, docs/live-browser-results.json and docs/deployment-results.json. This is a separate project from Coop Ledger; do not reuse its database, app tokens or Vercel project.
 
 ## Local commands
 
-Node 22.16+ / 24. Run `npm install`, `npm run seed`, `npm start`. Open http://localhost:3000. Alternative: stop the server then `npm run dev`. Local credentials: ignored instance/admin-credentials.txt. Seed passwords: ignored instance/sample-credentials.json. Changing env text alone does not rotate stored password hashes.
+Node 22.16+ or 24.x LTS. Run `npm install`, `npm run seed`, `npm start`. Open http://localhost:3000. Alternative: stop the server then `npm run dev`. Local credentials: ignored instance/admin-credentials.txt. Seed passwords: ignored instance/sample-credentials.json. Changing env text alone does not rotate stored password hashes.
 
 ## Persistent database
 
@@ -20,7 +20,7 @@ Node 22.16+ / 24. Run `npm install`, `npm run seed`, `npm start`. Open http://lo
 - Install command: `npm ci --include=dev`. Build: `npm run build`. Entrypoint src/app.js. `src/server.js` is for npm start/dev locally.
 - Set this project's private Production environment variables. Do not share previews with the production DB without an explicit data plan.
 - Verify health and all three role logins on the actual public HTTPS URL. Check public access settings: a panel must not need the developer's Vercel login.
-- Main-branch deployments are enabled in vercel.json. A genuine teammate should review feature PRs; do not invent contributions or self-approve on their behalf.
+- Main-branch deployments are enabled in vercel.json. The verified release was published by CLI from fix/deployment-readiness. PR #1 remains open for a genuine teammate review before merge; the default main snapshot does not yet contain these fixes. After that review/merge, main pushes can deploy through the connected repository. Do not invent contributions or self-approve on another person’s behalf.
 
 ## Required live checks
 
@@ -35,7 +35,7 @@ Node 22.16+ / 24. Run `npm install`, `npm run seed`, `npm start`. Open http://lo
 
 ## Runtime limits and rollback
 
-Vercel Hobby and Turso free-tier availability/limits change; consult [Vercel Hobby](https://vercel.com/docs/plans/hobby) and [Turso pricing](https://turso.tech/pricing). No paid plan or card is required by this implementation. Vercel's temporary files cannot hold the authoritative DB; startup refuses local-only storage there. SQL requests are bounded to 10 seconds; QR fetch to 5 seconds. QR cache/throttling are per function instance, not a global distributed guarantee.
+Vercel Hobby and Turso free-tier availability/limits change; consult [Vercel Hobby](https://vercel.com/docs/plans/hobby) and [Turso pricing](https://turso.tech/pricing). No paid plan or card is required by this implementation. Vercel's temporary files cannot hold the authoritative DB; startup refuses local-only storage there. SQL requests are bounded to 10 seconds; QR fetch to 5 seconds. Ordinary remote SQL work opens/closes a fresh stream; atomic transactions retain a single stream through commit/rollback. This prevents failures after the provider expires an idle stream. Foreign keys are enabled on each fresh stream; uncertain writes are never replayed blindly. QR cache/throttling are per function instance, not a global distributed guarantee.
 
 Redeploy the previous verified source to roll back code, retaining the same stable secrets and DB. This does not undo saved record changes; data rollback requires its own verified backup plan. Do not blindly retry a write after an uncertain network result—refresh records first.
 

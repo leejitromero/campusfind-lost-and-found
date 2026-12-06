@@ -6,7 +6,29 @@
 
 “Sir, ang CampusFind ay campus lost-and-found tracker. Sa halip na scattered Facebook posts, nasa iisang searchable system ang reports. Ang found item ay may dalawang ownership questions at private custody notes. Member ang nagsu-submit ng answers at proof; staff ang nagre-review. Approval reserves the item, tapos may hiwalay na physical handover confirmation bago markahang returned. May aging report para makita kung gaano na katagal ang unclaimed items.”
 
-**Memory flow:** Register/login → Post item → Search → Answer ownership questions → Staff review → Handover → Aging report → Sign out.
+**Main flow:** May nakahanap at nag-post → Ibang user ang nagsumite ng ownership claim → Staff checks the proof → Approved claim reserves the item → Physical handover → Returned.
+
+### Visual flow ng system
+
+```mermaid
+flowchart TD
+    A[Reporter: sign in at Report an item] --> B[Found report: category, location, date, description, two ownership questions at private notes]
+    B --> C[Publish report: item OPEN]
+    C --> D[Ibang user na posibleng owner: Browse items, search at View item]
+    D --> E[Sign in, This might be mine, answer both questions at submit proof]
+    E --> F[Claim PENDING; item stays OPEN]
+    F --> G[Staff or admin: Review ownership, compare answers and private notes]
+    G --> H{Sapat at tugma ba ang proof?}
+    H -->|Hindi| I[Claim REJECTED with reason; item stays OPEN]
+    H -->|Oo| J[Claim APPROVED; item RESERVED; other pending claims rejected]
+    J --> K[Staff checks identity at pickup and physically hands over the item]
+    K --> L[Confirm handover: claim and item RETURNED]
+    C -.-> M[Staff Aging report: currently OPEN found items only]
+```
+
+**Importanteng pagkakaiba:** Ang **pending/approved/rejected** ay decision status ng claim. Ang **open/reserved/returned/archived** ay status ng item. Kapag may pending claim, open pa rin ang item. Kapag approved, reserved muna; kapag na-confirm ang physical handover, saka returned.
+
+**Ibang branches:** Public browsing does not require login. A lost report is a notice of a missing item and does not accept claims; use a separate found report when the item is actually found, because there is no automatic lost-to-found conversion. A claimant may withdraw only a pending claim. An unsuccessful/withdrawn claim cannot be submitted again by the same account for the same item in this version. Staff may archive an open item after all pending claims are resolved. All roles use Sign out when finished; the admin also manages accounts.
 
 ## 2. Roles at accounts
 
@@ -18,7 +40,7 @@
 
 Mas mataas ang admin kaysa staff sa account management. Hindi puwedeng gawing admin ng public registration ang sarili; member lang ang bagong public account. May 20 sample accounts bawat role, bukod sa initial owner admin. Sample records are fictional.
 
-**Login details:** private `instance/admin-credentials.txt` (email line 1; password line 2). Sample passwords: `instance/sample-credentials.json`; sample emails: `member01@campus.example`, `staff01@campus.example`, `admin01@campus.example` through 20. Hindi printed sa public guide ang passwords.
+**Online:** [https://elec3-cs02-campusfind.vercel.app](https://elec3-cs02-campusfind.vercel.app). **Private account list:** `C:\Users\leeji\Downloads\CampusFind_Accounts.txt`. For a fresh local installation, use private `instance/admin-credentials.txt` (email line 1; password line 2). Sample passwords: `instance/sample-credentials.json`; sample emails: `member01@campus.example`, `staff01@campus.example`, `admin01@campus.example` through 20. Hindi printed sa public guide ang passwords.
 
 ## 3. Buksan ang system, login at logout
 
@@ -146,7 +168,7 @@ Use separate browser profiles for member/staff to save time; keep private passwo
 
 **Q19. Ano ang npm scripts?** prestart installs dependencies before start. start listens normally; dev uses built-in watch and env file; test runs node --test; seed explicitly loads repeat-safe fictional records.
 
-**Q20. Paano ninyo alam na tama?** 50 real tests cover validation boundaries, API statuses, async failure, roles/privacy, transactions, competing claims and mocked QR. Browser checks cover actual use and phone widths. Tests reduce risk, not proof of zero bugs.
+**Q20. Paano ninyo alam na tama?** 53 real tests cover validation boundaries, API statuses, async failure, roles/privacy, transactions, competing claims and mocked QR. Browser checks cover actual use and phone widths. Tests reduce risk, not proof of zero bugs.
 
 **Q21. Paano ang aging?** Days between found date and selected cutoff for currently open found items. Reserved/returned/archived/lost reports are excluded; it is not full historical status reconstruction.
 
@@ -154,4 +176,4 @@ Use separate browser profiles for member/staff to save time; keep private passwo
 
 **Q23. Ano ang inayos from scratch?** Real ownership questions/privacy, safe one-winner review and handover, real aging, persistent sessions, validation, API tests and modular UI. Baseline comparison has the same six feature tests: before fails five, after passes six.
 
-**Q24. Ano pa ang kailangang gawin ng group?** Review/understand the code, genuine own commits/peer review, class-sheet URL, slides and rehearsal. Hosted deployment/sample proof must be verified, not inferred from local tests.
+**Q24. Ano pa ang kailangang gawin ng group?** Review/understand the code, genuine own commits/peer review, class-sheet URL, slides and rehearsal. Live deployment, sample quotas and hosted end-to-end checks are already verified; see docs/deployment-results.json and docs/live-browser-results.json.

@@ -25,6 +25,55 @@ const tools = (raw) => ({
     };
   },
 });
+// Remote streams expire while a serverless function is idle. Give each ordinary
+// operation a fresh stream; keep one stream only for an atomic transaction.
+export function remoteDatabase({ url, token, connector = connect }) {
+  const fresh = () =>
+    connector({ url, authToken: token, defaultQueryTimeout: 10000 });
+  const close = async (connection) => {
+    try {
+      await connection.close();
+    } catch {}
+  };
+  async function execute(connection, { sql, args = [] }) {
+    if (/^\s*(SELECT|PRAGMA|WITH)\b/i.test(sql))
+      return { rows: await connection.all(sql, ...args), rowsAffected: 0 };
+    const result = await connection.run(sql, ...args);
+    return {
+      rows: [],
+      rowsAffected: Number(result.changes ?? result.rowsAffected ?? 0),
+      lastInsertRowid: result.lastInsertRowid,
+    };
+  }
+  return {
+    async execute(statement) {
+      const connection = fresh();
+      try {
+        await connection.run("PRAGMA foreign_keys=ON");
+        return await execute(connection, statement);
+      } finally {
+        await close(connection);
+      }
+    },
+    async transaction() {
+      const connection = fresh();
+      try {
+        await connection.run("PRAGMA foreign_keys=ON");
+        await connection.run("BEGIN IMMEDIATE");
+      } catch (error) {
+        await close(connection);
+        throw error;
+      }
+      return {
+        execute: (statement) => execute(connection, statement),
+        commit: () => connection.run("COMMIT"),
+        rollback: () => connection.run("ROLLBACK"),
+        close: () => close(connection),
+      };
+    },
+    async close() {},
+  };
+}
 export async function openDatabase({
   filename = "instance/campusfind.db",
   url = "",
@@ -32,33 +81,7 @@ export async function openDatabase({
 } = {}) {
   let raw;
   if (url) {
-    const connection = connect({
-      url,
-      authToken: token,
-      defaultQueryTimeout: 10000,
-    });
-    raw = {
-      async execute({ sql, args = [] }) {
-        if (/^\s*(SELECT|PRAGMA|WITH)\b/i.test(sql))
-          return { rows: await connection.all(sql, ...args), rowsAffected: 0 };
-        const result = await connection.run(sql, ...args);
-        return {
-          rows: [],
-          rowsAffected: Number(result.changes ?? result.rowsAffected ?? 0),
-          lastInsertRowid: result.lastInsertRowid,
-        };
-      },
-      close: () => connection.close(),
-      async transaction() {
-        await this.execute({ sql: "BEGIN IMMEDIATE" });
-        return {
-          ...this,
-          commit: () => this.execute({ sql: "COMMIT" }),
-          rollback: () => this.execute({ sql: "ROLLBACK" }),
-          close() {},
-        };
-      },
-    };
+    raw = remoteDatabase({ url, token });
   } else {
     if (filename !== ":memory:")
       await mkdir(path.dirname(filename), { recursive: true });
@@ -125,7 +148,7 @@ export async function openDatabase({
         } catch {}
         throw error;
       } finally {
-        tx.close?.();
+        await tx.close?.();
       }
     });
   db.close = () => serial(() => raw.close());
