@@ -1,4 +1,4 @@
-node_modules/
+﻿node_modules/
 .env*
 !.env.example
 instance/
@@ -9,6 +9,3 @@ instance/
 *.log
 coverage/
 test-results/
-
-.vercel
-.env*
