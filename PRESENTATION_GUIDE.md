@@ -6,7 +6,29 @@
 
 “Sir, ang CampusFind ay campus lost-and-found tracker. Sa halip na scattered Facebook posts, nasa iisang searchable system ang reports. Ang found item ay may dalawang ownership questions at private custody notes. Member ang nagsu-submit ng answers at proof; staff ang nagre-review. Approval reserves the item, tapos may hiwalay na physical handover confirmation bago markahang returned. May aging report para makita kung gaano na katagal ang unclaimed items.”
 
-**Memory flow:** Register/login → Post item → Search → Answer ownership questions → Staff review → Handover → Aging report → Sign out.
+**Main flow:** May nakahanap at nag-post → Ibang user ang nagsumite ng ownership claim → Staff checks the proof → Approved claim reserves the item → Physical handover → Returned.
+
+### Visual flow ng system
+
+```mermaid
+flowchart TD
+    A[Reporter: sign in at Report an item] --> B[Found report: category, location, date, description, two ownership questions at private notes]
+    B --> C[Publish report: item OPEN]
+    C --> D[Ibang user na posibleng owner: Browse items, search at View item]
+    D --> E[Sign in, This might be mine, answer both questions at submit proof]
+    E --> F[Claim PENDING; item stays OPEN]
+    F --> G[Staff or admin: Review ownership, compare answers and private notes]
+    G --> H{Sapat at tugma ba ang proof?}
+    H -->|Hindi| I[Claim REJECTED with reason; item stays OPEN]
+    H -->|Oo| J[Claim APPROVED; item RESERVED; other pending claims rejected]
+    J --> K[Staff checks identity at pickup and physically hands over the item]
+    K --> L[Confirm handover: claim and item RETURNED]
+    C -.-> M[Staff Aging report: currently OPEN found items only]
+```
+
+**Importanteng pagkakaiba:** Ang **pending/approved/rejected** ay decision status ng claim. Ang **open/reserved/returned/archived** ay status ng item. Kapag may pending claim, open pa rin ang item. Kapag approved, reserved muna; kapag na-confirm ang physical handover, saka returned.
+
+**Ibang branches:** Public browsing does not require login. A lost report is a notice of a missing item and does not accept claims; use a separate found report when the item is actually found, because there is no automatic lost-to-found conversion. A claimant may withdraw only a pending claim. An unsuccessful/withdrawn claim cannot be submitted again by the same account for the same item in this version. Staff may archive an open item after all pending claims are resolved. All roles use Sign out when finished; the admin also manages accounts.
 
 ## 2. Roles at accounts
 
