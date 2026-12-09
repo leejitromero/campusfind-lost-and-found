@@ -235,10 +235,10 @@ The team must review and understand the code and disclose assistance. AI-produce
 
 ## 16. Contributors
 
-| Full name | GitHub | Contribution / ownership |
+| Full Name | GitHub Account | Contribution |
 |---|---|---|
-| Jit Lee S. Romero | [leejitromero](https://github.com/leejitromero) | Project owner; confirm personally reviewed/authored feature ownership; AI assistance disclosed above. |
-| Kentwinsley R. Maravilla | Not yet supplied | Confirm own real feature work, GitHub account and commits before defense. |
-| Cristopher T. Domantay | Not yet supplied | Confirm own real feature work, GitHub account and commits before defense. |
+| Jit Lee S. Romero | [@leejitromero](https://github.com/leejitromero) | Project founder, repository owner, system architecture, core application development, and project integration. |
+| Kent Winsley R. Maravilla | [@kentwinsley](https://github.com/kentwinsley) | Node.js application development, REST API implementation, database integration, system testing, and technical documentation. |
+| Cristopher T. Domantay | [@crstphrsnn](https://github.com/crstphrsnn) | User interface development, frontend functionality, application testing, and project documentation. |
 
 Every member needs authentic commits and another member's PR review; one AI-assisted snapshot cannot establish weeks of group contributions. Add the actual live URL to the class sheet, prepare presenter slides and rehearse. These human/course-account tasks cannot be truthfully marked complete by generated code.
