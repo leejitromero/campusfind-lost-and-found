@@ -1,6 +1,7 @@
 {
   "status": "PASS",
   "checks": [
+    "Six supplied item photos load in the home gallery without broken images",
     "Public search uses real title/category/location data",
     "Staff posts a found item with two ownership questions and private notes",
     "New faculty account registers, signs in immediately and sees only its own private claim",

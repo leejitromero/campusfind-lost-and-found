@@ -14,3 +14,6 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(max-width:700px){#sidebar{visibility:hidden}.nav-open #sidebar{visibility:visible}}
 .dialog-note{margin-top:12px}
+
+/* Keep the helmet near the bottom of the supplied photo visible in cards and dialogs. */
+.item-image img[src="/photos/lost-helmet.webp"]{object-position:center 82%}

@@ -82,6 +82,57 @@ const examples = [
     "A compact umbrella in a matching fabric sleeve.",
   ],
 ];
+// User-provided pictures are attached only to these history-free fictional samples.
+export const PHOTO_SAMPLES = [
+  {
+    "index": 20,
+    "code": "CF-S0021",
+    "title": "White helmet with red graphics",
+    "category": "Other",
+    "description": "A white helmet with red graphics and dark trim.",
+    "image_url": "/photos/lost-helmet.webp"
+  },
+  {
+    "index": 21,
+    "code": "CF-S0022",
+    "title": "Pink handheld fan",
+    "category": "Electronics",
+    "description": "A pink handheld fan with a matching wrist strap and round front grille.",
+    "image_url": "/photos/lost-fan.png"
+  },
+  {
+    "index": 22,
+    "code": "CF-S0023",
+    "title": "Lavender insulated tumbler",
+    "category": "Bottles",
+    "description": "A lavender-to-white insulated tumbler with a carry handle and a clear lid.",
+    "image_url": "/photos/lost-tumbler.png"
+  },
+  {
+    "index": 23,
+    "code": "CF-S0024",
+    "title": "Purple umbrella",
+    "category": "Other",
+    "description": "A folded purple umbrella with a curved black handle.",
+    "image_url": "/photos/lost-umbrella.png"
+  },
+  {
+    "index": 25,
+    "code": "CF-S0026",
+    "title": "Black bifold wallet",
+    "category": "Wallets & cards",
+    "description": "A black folding wallet with a smooth exterior and cards visible along the inner edge.",
+    "image_url": "/photos/lost-wallet.png"
+  },
+  {
+    "index": 27,
+    "code": "CF-S0028",
+    "title": "Brown travel bag",
+    "category": "Bags",
+    "description": "A brown leather-look travel bag with handles and a shoulder strap.",
+    "image_url": "/photos/lost_bag.jpg"
+  }
+];
 const daysAgo = (days) => {
   const date = new Date(today() + "T00:00:00Z");
   date.setUTCDate(date.getUTCDate() - days);
@@ -123,10 +174,13 @@ export async function seedSamples(db, passwords) {
       }
     const items = [];
     for (let i = 0; i < 40; i++) {
-      const [title, category, description] = examples[i % 8],
+      const photo = PHOTO_SAMPLES.find((entry) => entry.index === i);
+      const [title, category, description, image_url = ""] = photo
+        ? [photo.title, photo.category, photo.description, photo.image_url]
+        : examples[i % 8],
         kind = i < 32 ? "found" : "lost";
       const r = await tx.run(
-        "INSERT INTO items(code,report_type,title,category,description,location,date_reported,question_one,question_two,verification_notes,reporter_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO items(code,report_type,title,category,description,location,date_reported,image_url,question_one,question_two,verification_notes,reporter_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
         [
           `CF-S${String(i + 1).padStart(4, "0")}`,
           kind,
@@ -135,6 +189,7 @@ export async function seedSamples(db, passwords) {
           description,
           LOCATIONS[i % LOCATIONS.length],
           daysAgo(i * 2 + 1),
+          image_url,
           kind === "found"
             ? "What identifying mark or detail can you describe?"
             : "",

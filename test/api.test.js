@@ -436,3 +436,19 @@ apiTest(
     assert.ok(!result.data.error.includes("secret"));
   },
 );
+
+apiTest("supplied photo files are served and their saved paths survive create and edit", async (f) => {
+  for (const file of ["lost_bag.jpg", "lost-umbrella.png", "lost-tumbler.png", "lost-fan.png", "lost-wallet.png", "lost-helmet.webp"]) {
+    const response = await fetch(f.base + "/photos/" + file);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /^image\//);
+    assert.ok((await response.arrayBuffer()).byteLength > 1000);
+  }
+  const image_url = "/photos/lost-wallet.png";
+  const created = await f.member("/api/items", "POST", report({ image_url }));
+  assert.equal(created.status, 201);
+  const updated = await f.member("/api/items/" + created.data.id, "PUT", report({ image_url, title: "Updated wallet report" }));
+  assert.equal(updated.status, 200);
+  assert.equal(updated.data.image_url, image_url);
+  assert.equal((await f.member("/api/items", "POST", report({ image_url: "/photos/unknown.png" }))).status, 400);
+});

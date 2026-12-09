@@ -137,3 +137,10 @@ test("CSV keeps headers with no rows, escapes quotes/newlines and neutralizes fo
   assert.ok(out.includes("'=HYPERLINK"));
   assert.ok(out.includes('""x""'));
 });
+
+test("bundled sample photos are accepted while private paths and lookalikes are rejected", () => {
+  for (const image_url of ["/photos/lost-helmet.webp", "/photos/lost-fan.png", "/photos/lost-tumbler.png", "/photos/lost-umbrella.png", "/photos/lost-wallet.png", "/photos/lost_bag.jpg"])
+    assert.equal(itemFields(report({ image_url })).image_url, image_url);
+  for (const image_url of ["/src/app.js", "//evil.example/photo.png", "/photos/../.env", "/photos/lost-wallet.png?other=1", "/photos/unknown.png"])
+    assert.throws(() => itemFields(report({ image_url })));
+});

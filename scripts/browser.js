@@ -33,8 +33,10 @@ page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (msg) => {
   if (msg.type() === "error") errors.push(msg.text());
 });
-const screenshot = (name) =>
-  page.screenshot({ path: `docs/evidence/${name}.png`, fullPage: true });
+const screenshot = async (name) => {
+  await page.locator(".item-card img").evaluateAll((images) => Promise.all(images.map((image) => { image.loading = "eager"; return image.decode(); })));
+  return page.screenshot({ path: `docs/evidence/${name}.png`, fullPage: true });
+};
 const ready = async () => {
   await page.waitForSelector('html[data-ready="true"]');
   await page.locator("#content[aria-busy]").waitFor({ state: "detached" });
@@ -63,6 +65,9 @@ try {
   await page
     .getByRole("heading", { name: "A little lost. A little closer." })
     .waitFor();
+  assert.equal(await page.locator(".item-card img").count(), 6);
+  await page.waitForFunction(() => [...document.querySelectorAll(".item-card img")].every((img) => img.complete && img.naturalWidth > 0));
+  checks.push("Six supplied item photos load in the home gallery without broken images");
   await screenshot("after-desktop");
   await nav("items");
   await page.getByRole("textbox", { name: "Search items" }).fill("headphones");

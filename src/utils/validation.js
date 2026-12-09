@@ -89,6 +89,14 @@ export const LOCATIONS = [
   "Campus Grounds",
 ];
 export const ROLES = ["member", "staff", "admin"];
+const bundledPhotos = new Set([
+  "/photos/lost-helmet.webp",
+  "/photos/lost-fan.png",
+  "/photos/lost-tumbler.png",
+  "/photos/lost-umbrella.png",
+  "/photos/lost-wallet.png",
+  "/photos/lost_bag.jpg"
+]);
 export function itemFields(data) {
   const report_type = choice(
     data.report_type,
@@ -99,9 +107,9 @@ export function itemFields(data) {
     typeof data.image_url === "string" ? data.image_url.trim() : "";
   fail(
     image_url.length > 500 ||
-      (image_url && !/^https:\/\/[a-z0-9.-]+(?:\/[\S]*)?$/i.test(image_url)),
+      (image_url && !bundledPhotos.has(image_url) && !/^https:\/\/[a-z0-9.-]+(?:\/[\S]*)?$/i.test(image_url)),
     400,
-    "Photo URL must be a valid HTTPS URL (up to 500 characters).",
+    "Photo URL must be a valid HTTPS URL or an existing bundled sample photo (up to 500 characters).",
   );
   return {
     report_type,
