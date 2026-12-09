@@ -1,8 +1,8 @@
 # 1. CampusFind — Campus Lost-and-Found Tracker with Claim Verifications
 
-A Node.js campus workspace for found/lost reports, private ownership verification, accountable staff review and confirmed item handover.
+A Node.js campus workspace for found/lost reports, private ownership verification, accountable staff review and confirmed item handover. 
 
-**Live URL:** deployment pending database authentication. Local: http://localhost:3000. **Case:** ELEC3 CS-02. Product screens use CampusFind branding. Team: Jit Lee S. Romero, Kentwinsley R. Maravilla, Cristopher T. Domantay.
+**Live URL:** deployment pending database authentication. Local: http://localhost:3000. **Case:** ELEC3 CS-02. Product screens use CampusFind branding. Team: Jit Lee S. Romero, Kent Winsley R. Maravilla, Cristopherson T. Domantay.
 
 ## 2. Problem, objectives and intended users
 
