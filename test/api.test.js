@@ -8,10 +8,11 @@ import {
   ownership,
   TEST_PASSWORD,
 } from "../scripts/fixtures.js";
-async function setup() {
+async function setup(allowDemo=true) {
   const f = await fixture(),
     app = await createApp({
       db: f.db,
+      allowDemo,
       secret: "test-session-secret-".repeat(3),
       origin: "http://localhost:3000",
       qrFetch: async () =>
@@ -247,7 +248,7 @@ apiTest(
       (
         await f.member("/api/claims/" + c.data.id, "PATCH", {
           status: "approved",
-          verified: true,
+          verified: true, unique_detail_checked: true, additional_proof_checked: true, competing_claims_checked: true, evidence_type: "prior_photo",
           decision_note: "Verified ownership details.",
         })
       ).status,
@@ -257,7 +258,7 @@ apiTest(
       (
         await f.staff("/api/claims/" + c.data.id, "PATCH", {
           status: "approved",
-          verified: true,
+          verified: true, unique_detail_checked: true, additional_proof_checked: true, competing_claims_checked: true, evidence_type: "prior_photo",
           decision_note: "All identifying details matched.",
         })
       ).status,
@@ -267,10 +268,11 @@ apiTest(
       (await f.anon("/api/items/" + itemId)).data.status,
       "reserved",
     );
+    assert.equal((await f.member(`/api/claims/${c.data.id}/identity/demo`,"POST",{password:TEST_PASSWORD,acknowledge_demo:true})).status,200);
     assert.equal(
       (
         await f.staff(`/api/claims/${c.data.id}/handover`, "POST", {
-          confirmed: true,
+          confirmed: true, accept_demo:true,
         })
       ).status,
       200,
@@ -282,7 +284,7 @@ apiTest(
     assert.equal(
       (
         await f.staff(`/api/claims/${c.data.id}/handover`, "POST", {
-          confirmed: true,
+          confirmed: true, accept_demo:true,
         })
       ).status,
       409,
@@ -451,4 +453,25 @@ apiTest("supplied photo files are served and their saved paths survive create an
   assert.equal(updated.status, 200);
   assert.equal(updated.data.image_url, image_url);
   assert.equal((await f.member("/api/items", "POST", report({ image_url: "/photos/unknown.png" }))).status, 400);
+});
+
+apiTest("identity endpoints require login and enforce claim ownership",async f=>{
+ assert.equal((await f.anon("/api/identity")).status,401);
+ assert.equal((await f.anon("/api/identity/register/options","POST",{})).status,401);
+ const status=await f.member("/api/identity");assert.equal(status.status,200);assert.deepEqual(status.data.credentials,[]);
+ assert.equal((await f.member("/api/identity/register/options","POST",{name:"My phone",password:"wrong"})).status,401);
+ const start=await f.member("/api/identity/register/options","POST",{name:"My phone",password:TEST_PASSWORD});
+ assert.equal(start.status,200);assert.equal(start.data.options.authenticatorSelection.userVerification,"required");
+ const bad={challenge_id:start.data.challenge_id,response:{}};
+ assert.equal((await f.other("/api/identity/register/verify","POST",bad)).status,409);
+ assert.equal((await f.member("/api/identity/register/verify","POST",bad)).status,400);
+ assert.equal((await f.member("/api/identity/register/verify","POST",bad)).status,409);
+ assert.equal((await f.member("/vendor/webauthn.js")).status,200);
+});
+test("server with demo disabled rejects simulation even for a valid claimant",async()=>{
+ const f=await setup(false);
+ try{
+  assert.equal((await f.member("/api/identity")).data.demo_enabled,false);
+  assert.equal((await f.member("/api/claims/1/identity/demo","POST",{password:TEST_PASSWORD,acknowledge_demo:true})).status,403);
+ }finally{await f.close();}
 });

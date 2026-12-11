@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "Isolated in-memory fixtures; no operational records modified.",
+  "checks": [
+    "Staff can compare competing ownership claims side by side",
+    "Only claimant may run local password-based simulation",
+    "Member and staff see explicit DEMO ONLY labels",
+    "Staff acknowledgment is required before simulated handover",
+    "Demo method remains in consumed handover audit",
+    "Mobile demo screen fits 390 px"
+  ],
+  "errors": []
+}

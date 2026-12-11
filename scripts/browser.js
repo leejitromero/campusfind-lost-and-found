@@ -15,7 +15,7 @@ let app;
 const server = createServer((req, res) => app(req, res));
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
-const base = `http://127.0.0.1:${server.address().port}`;
+const base = `http://localhost:${server.address().port}`;
 app = await createApp({
   db,
   secret: "browser-test-secret-".repeat(3),
@@ -168,6 +168,7 @@ try {
     .getByLabel("Reason / verification note")
     .fill("The private stitched code and supporting ownership evidence match.");
   await page.locator('input[name="verified"]').check();
+  for(const name of ["unique_detail_checked","additional_proof_checked","competing_claims_checked"]) await page.locator(`input[name="${name}"]`).check();
   await page.screenshot({
     path: "docs/evidence/feature-after.png",
     fullPage: false,
@@ -178,6 +179,48 @@ try {
     .locator(".claim-card")
     .filter({ hasText: "Browser verified campus bag" });
   await claim.getByText("Ownership approved.", { exact: false }).waitFor();
+  // A Chromium virtual authenticator exercises real WebAuthn signatures without physical hardware.
+  // This is test equipment, never presented as a physical fingerprint reader.
+  await logout();
+  await login("faculty-browser@unit.example");
+  const cdp=await context.newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  await cdp.send("WebAuthn.addVirtualAuthenticator",{options:{protocol:"ctap2",transport:"internal",hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
+  await nav("identity");
+  await page.getByLabel("Device name",{exact:true}).fill("Browser test authenticator");
+  await page.getByLabel("Current account password",{exact:true}).fill(password);
+  await page.locator('input[name="consent"]').check();
+  await page.getByRole("button",{name:"Register fingerprint / passkey",exact:true}).click();
+  await page.getByText("Browser test authenticator",{exact:true}).waitFor();
+  await screenshot("identity-device");
+  await nav("claims");
+  await page.getByRole("button",{name:"Verify pickup",exact:true}).click();
+  const [assertionReply]=await Promise.all([
+    page.waitForResponse(r=>/\/identity\/verify$/.test(r.url()) && r.request().method()==="POST"),
+    page.getByRole("button",{name:"Verify with fingerprint / passkey",exact:true}).click(),
+  ]);
+  assert.equal(assertionReply.status(),200);
+  await page.locator("dialog").waitFor({state:"hidden"});
+  await page.getByText("Device verified for pickup",{exact:true}).waitFor();
+  checks.push("Real WebAuthn registration, user verification and claim-bound assertion succeed using a test virtual authenticator");
+  const authState=await (await context.request.get(base+"/api/auth/me")).json();
+  const verificationBody=assertionReply.request().postDataJSON();
+  const releasePath=new URL(assertionReply.url()).pathname;
+  const replay=await context.request.post(base+releasePath,{headers:{"X-CSRF-Token":authState.csrf},data:verificationBody});
+  assert.equal(replay.status(),409,"A previously consumed challenge cannot be replayed");
+  const optionsPath=releasePath.replace(/verify$/,"options");
+  const tamperStart=await (await context.request.post(base+optionsPath,{headers:{"X-CSRF-Token":authState.csrf},data:{}})).json();
+  const tampered=await page.evaluate(async options=>window.SimpleWebAuthnBrowser.startAuthentication({optionsJSON:options}),tamperStart.options);
+  const signature=Buffer.from(tampered.response.signature,"base64url");signature[signature.length-1]^=1;
+  tampered.response.signature=signature.toString("base64url");
+  const rejected=await context.request.post(base+releasePath,{headers:{"X-CSRF-Token":authState.csrf},data:{challenge_id:tamperStart.challenge_id,response:tampered}});
+  assert.equal(rejected.status(),400,"Invalid cryptographic signature must be rejected");
+  checks.push("Real assertion replay and a tampered cryptographic signature are rejected by the HTTP API");
+
+  await logout();
+  await login("staff01@campus.example");
+  await nav("claims");
+  claim=page.locator(".claim-card").filter({hasText:"Browser verified campus bag"});
   await claim.getByRole("button", { name: "Confirm handover" }).click();
   await page.locator('input[name="confirmed"]').check();
   await page.getByRole("button", { name: "Mark safely returned" }).click();
@@ -252,7 +295,7 @@ try {
   await ready();
   for (const width of [320, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: width < 700 ? 844 : 1000 });
-    for (const route of ["home", "items", "report", "claims", "reports"]) {
+    for (const route of ["home", "items", "report", "claims", "reports", "identity"]) {
       await page.goto(`${base}/?view=${route}`);
       await ready();
       assert.ok(
@@ -270,7 +313,7 @@ try {
       }
     }
   }
-  checks.push("25 populated page/viewport checks at 320,390,768,1280,1440px");
+  checks.push("30 populated page/viewport checks at 320,390,768,1280,1440px");
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(base);
   await ready();

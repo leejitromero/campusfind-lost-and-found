@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { openDatabase } from "./db/index.js";
 import { hashPassword } from "./services/auth.js";
 import { qrService } from "./services/qr.js";
+import { identityService } from "./services/identity.js";
 import { sessions, errors } from "./middleware/security.js";
 import { routes } from "./routes.js";
 import { AppError } from "./utils/validation.js";
@@ -69,6 +70,9 @@ export async function createApp(options = {}) {
     );
   }
   const app = express();
+  const identity = identityService({ db, origin,
+    allowDemo: !production && !process.env.VERCEL && (options.allowDemo ?? process.env.ALLOW_DEMO_VERIFICATION === "true"),
+  });
   app.disable("x-powered-by");
   if (production) app.set("trust proxy", 1);
   app.use(
@@ -92,6 +96,7 @@ export async function createApp(options = {}) {
       secret,
       origin,
       secure: options.secure ?? production,
+      identity,
       getQr: qrService({ fetcher: options.qrFetch }),
     }),
   );
@@ -105,6 +110,7 @@ export async function createApp(options = {}) {
     res.sendFile(path.join(ROOT, "public/compare.html")),
   );
   app.use("/evidence", express.static(path.join(ROOT, "docs/evidence")));
+  app.get("/vendor/webauthn.js", (req,res) => res.sendFile(path.join(ROOT,"node_modules/@simplewebauthn/browser/dist/bundle/index.umd.min.js")));
   app.use(express.static(path.join(ROOT, "public"), { index: "index.html" }));
   app.use((req, res) => res.status(404).type("text").send("Page not found."));
   app.use(errors);

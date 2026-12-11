@@ -24,3 +24,17 @@ GET {{base}}/api/reports/aging?minimum=30
 
 ### Export, same filters
 GET {{base}}/api/reports/aging.csv?minimum=30
+
+### Own device status (after sign-in)
+GET {{base}}/api/identity
+
+### Registration options (replace privately; requires current password and CSRF)
+POST {{base}}/api/identity/register/options
+Content-Type: application/json
+X-CSRF-Token: REPLACE_WITH_OWN_SESSION_CSRF
+
+{"name":"My phone","password":"REPLACE_IN_PRIVATE_COPY"}
+
+# The browser must create a real WebAuthn response for the verify endpoints;
+# do not simulate a valid signature in a REST client.
+# Local demo route is separate, disabled by default and rejected in production.

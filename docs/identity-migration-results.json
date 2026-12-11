@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "counts": {
+    "users": 61,
+    "items": 40,
+    "claims": 20
+  },
+  "existing_records_unchanged": true,
+  "repeat_schema_safe": true,
+  "integrity": "ok"
+}

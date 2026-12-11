@@ -31,7 +31,7 @@ import {
   today,
   csv,
 } from "./utils/validation.js";
-export function routes({ db, secret, origin, secure, getQr }) {
+export function routes({ db, secret, origin, secure, getQr, identity }) {
   const router = Router(),
     cookie = {
       httpOnly: true,
@@ -94,6 +94,13 @@ export function routes({ db, secret, origin, secure, getQr }) {
     res.clearCookie("campus_session", { ...cookie, maxAge: undefined });
     res.status(204).end();
   });
+  router.get("/identity",signed,async(req,res)=>res.json(await identity.status(req.user)));
+  router.post("/identity/register/options",signed,limit,async(req,res)=>res.json(await identity.registerOptions(req.user,req.sessionToken,req.body)));
+  router.post("/identity/register/verify",signed,limit,async(req,res)=>res.status(201).json(await identity.registerVerify(req.user,req.sessionToken,req.body)));
+  router.delete("/identity/devices/:credentialId",signed,limit,async(req,res)=>res.json(await identity.remove(req.user,text(req.params.credentialId,"Device ID",1,1500),req.body)));
+  router.post("/claims/:id/identity/options",signed,limit,async(req,res)=>res.json(await identity.releaseOptions(req.user,req.sessionToken,id(req.params.id))));
+  router.post("/claims/:id/identity/verify",signed,limit,async(req,res)=>res.json(await identity.releaseVerify(req.user,req.sessionToken,id(req.params.id),req.body)));
+  router.post("/claims/:id/identity/demo",signed,limit,async(req,res)=>res.json(await identity.demoVerify(req.user,id(req.params.id),req.body)));
   router.get("/items", async (req, res) => {
     const q = String(req.query.q ?? "")
       .trim()
@@ -168,7 +175,7 @@ export function routes({ db, secret, origin, secure, getQr }) {
   router.get("/claims", signed, async (req, res) => {
     const staffView = isStaff(req.user),
       rows = await db.all(
-        `SELECT c.*,i.title item_title,i.code item_code,i.question_one,i.question_two,${staffView ? "i.verification_notes," : ""}u.name claimant,u.email claimant_email FROM claims c JOIN items i ON i.id=c.item_id JOIN users u ON u.id=c.claimant_id ${staffView ? "" : "WHERE c.claimant_id=?"} ORDER BY c.id DESC`,
+        `SELECT c.*,i.title item_title,i.code item_code,i.question_one,i.question_two,${staffView ? "i.verification_notes," : ""}u.name claimant,u.email claimant_email,r.method identity_method,r.verified_at identity_verified_at,r.expires_at identity_expires_at,r.consumed_at identity_consumed_at,o.evidence_type FROM claims c JOIN items i ON i.id=c.item_id JOIN users u ON u.id=c.claimant_id LEFT JOIN release_checks r ON r.claim_id=c.id LEFT JOIN ownership_reviews o ON o.claim_id=c.id ${staffView ? "" : "WHERE c.claimant_id=?"} ORDER BY c.id DESC`,
         staffView ? [] : [req.user.id],
       );
     res.json({ data: rows });
@@ -177,7 +184,7 @@ export function routes({ db, secret, origin, secure, getQr }) {
     res.json(await reviewClaim(db, req.user, id(req.params.id), req.body)),
   );
   router.post("/claims/:id/handover", staff, async (req, res) =>
-    res.json(await handover(db, req.user, id(req.params.id), req.body)),
+    res.json(await handover(db, req.user, id(req.params.id), req.body, {allowDemo:identity.allowDemo})),
   );
   router.patch("/claims/:id/cancel", signed, async (req, res) => {
     const claimId = id(req.params.id);

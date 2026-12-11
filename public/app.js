@@ -12,6 +12,7 @@ import {
   card,
   dateLabel,
 } from "./ui.js";
+import {identityUI, identityNotice, identityReady, evidenceChecklist, friendly} from "./identity.js";
 const $ = (s) => document.querySelector(s),
   content = $("#content"),
   dialog = $("#dialog");
@@ -88,6 +89,7 @@ function auth(mode = "login") {
     `<p class="dialog-description">${register ? "Create a student or faculty account. Office accounts are created by an administrator." : "Your next small act of kindness starts here."}</p><form data-form="${register ? "register" : "login"}">${register ? field("Full name", "name", "text", "", 'required minlength="3" maxlength="100" autocomplete="name"') + select("Campus affiliation", "affiliation", ["student", "faculty"]) : ""}${field("Email address", "email", "email", "", 'required autocomplete="username" maxlength="150"')}${field("Password", "password", "password", "", 'required minlength="10" maxlength="128" autocomplete="' + (register ? "new-password" : "current-password") + '"')}${errorBox}<button class="button w-full" type="submit">${register ? "Create account" : "Sign in to workspace"} ${icon("arrow")}</button></form><div class="dialog-foot">${register ? "Already have an account?" : "New to CampusFind?"} <button class="text-button" data-action="${register ? "login" : "register"}">${register ? "Sign in" : "Create an account"}</button></div>`,
   );
 }
+const identity = identityUI({api,send,getUser:()=>me,showDialog,closeDialog,navigate,notify,requireLogin,errorBox,button});
 async function navigate(next) {
   view = next;
   const ticket = ++version;
@@ -100,6 +102,7 @@ async function navigate(next) {
     claims: staff() ? "Claim reviews" : "My claims",
     reports: "Aging report",
     users: "Manage accounts",
+    identity: "Identity check",
   };
   $("#page-label").textContent = names[view] || "Overview";
   document.querySelectorAll("[data-view]").forEach((el) => {
@@ -119,6 +122,7 @@ async function navigate(next) {
         claims: claimsView,
         reports: reportsView,
         users: usersView,
+        identity: identity.view,
       }[view] || homeView
     )();
     if (ticket !== version) return;
@@ -234,7 +238,7 @@ async function claimsView() {
     data
       .map(
         (c) =>
-          `<article class="claim-card"><div class="section-heading"><div><p class="eyebrow">${esc(c.item_code)} · CLAIM #${c.id}</p><h3>${esc(c.item_title)}</h3></div>${badge(c.status)}</div><p>${staff() ? `Claimed by ${esc(c.claimant)} · ${esc(c.claimant_email)}` : "Staff will review your ownership details before approving pickup."}</p><details><summary>View ownership details</summary><div class="evidence"><b>${esc(c.question_one)}</b><p>${esc(c.answer_one)}</p></div><div class="evidence"><b>${esc(c.question_two)}</b><p>${esc(c.answer_two)}</p></div><div class="evidence"><b>Other proof</b><p>${esc(c.proof)}</p></div>${staff() ? `<div class="evidence private-note"><b>Private item / custody notes</b><p>${esc(c.verification_notes)}</p></div>` : ""}</details>${c.decision_note ? `<p><b>Review note:</b> ${esc(c.decision_note)}</p>` : ""}${c.status === "approved" ? '<div class="notice">Ownership approved. The item is reserved until staff confirm physical handover.</div>' : ""}<div class="form-actions">${staff() && c.status === "pending" ? button("Review ownership", "review", "", c.id) : ""}${staff() && c.status === "approved" ? button("Confirm handover", "handover", "dark", c.id) : ""}${c.claimant_id === me.id && c.status === "pending" ? button("Withdraw claim", "cancel-claim", "secondary", c.id) : ""}${button("View item", "detail", "secondary", c.item_id)}</div></article>`,
+          `<article class="claim-card"><div class="section-heading"><div><p class="eyebrow">${esc(c.item_code)} · CLAIM #${c.id}</p><h3>${esc(c.item_title)}</h3></div>${badge(c.status)}</div><p>${staff() ? `Claimed by ${esc(c.claimant)} · ${esc(c.claimant_email)}` : "Staff will review your ownership details before approving pickup."}</p><details><summary>View ownership details</summary><div class="evidence"><b>${esc(c.question_one)}</b><p>${esc(c.answer_one)}</p></div><div class="evidence"><b>${esc(c.question_two)}</b><p>${esc(c.answer_two)}</p></div><div class="evidence"><b>Other proof</b><p>${esc(c.proof)}</p></div>${staff() ? `<div class="evidence private-note"><b>Private item / custody notes</b><p>${esc(c.verification_notes)}</p></div>` : ""}</details>${c.decision_note ? `<p><b>Review note:</b> ${esc(c.decision_note)}</p>` : ""}${c.status === "approved" ? '<div class="notice">Ownership approved. The item is reserved until staff confirm physical handover.</div>' : ""}${identityNotice(c)}<div class="form-actions">${staff() && c.status === "pending" ? button("Review ownership", "review", "", c.id) : ""}${c.claimant_id === me.id && c.status === "approved" ? button("Verify pickup", "pickup-identity", "", c.id) : ""}${staff() && c.claimant_id !== me.id && c.status === "approved" ? button("Confirm handover", "handover", "dark", c.id) : ""}${c.claimant_id === me.id && c.status === "pending" ? button("Withdraw claim", "cancel-claim", "secondary", c.id) : ""}${button("View item", "detail", "secondary", c.item_id)}</div></article>`,
       )
       .join("") +
     (!data.length
@@ -250,19 +254,26 @@ async function review(id) {
   const { data } = await api("/api/claims"),
     c = data.find((x) => x.id === Number(id));
   if (!c) throw new Error("Claim not found.");
+  const competing=data.filter(x=>x.item_id===c.item_id && x.id!==c.id);
+  const comparison=`<details class="competing-claims"><summary>Compare other claims for this item (${competing.length})</summary>${competing.length ? competing.map(x=>`<div class="evidence"><b>Claim #${x.id} ? ${esc(x.claimant)} ? ${esc(x.status)}</b><p>${esc(x.answer_one)}</p><p>${esc(x.answer_two)}</p><p>${esc(x.proof)}</p></div>`).join("") : "<p>No other claims have been submitted.</p>"}</details>`;
   showDialog(
     "Review ownership",
-    `<p class="dialog-description">${esc(c.item_title)} · ${esc(c.claimant)}</p><div class="evidence private-note"><b>Private custody notes</b><p>${esc(c.verification_notes)}</p></div><div class="evidence"><b>${esc(c.question_one)}</b><p>${esc(c.answer_one)}</p><b>${esc(c.question_two)}</b><p>${esc(c.answer_two)}</p><b>Other ownership proof</b><p>${esc(c.proof)}</p></div><form data-form="review" data-id="${id}">${select("Decision", "status", ["approved", "rejected"])}${area("Reason / verification note", "decision_note", "", 'required minlength="10" maxlength="600" placeholder="State what matched or why the claim is being rejected."')}<label class="check-label"><input type="checkbox" name="verified" required>I checked both ownership answers against the private notes and supporting evidence.</label>${errorBox}<button class="button" type="submit">Save review</button></form>`,
+    `<p class="dialog-description">${esc(c.item_title)} · ${esc(c.claimant)}</p><div class="evidence private-note"><b>Private custody notes</b><p>${esc(c.verification_notes)}</p></div><div class="evidence"><b>${esc(c.question_one)}</b><p>${esc(c.answer_one)}</p><b>${esc(c.question_two)}</b><p>${esc(c.answer_two)}</p><b>Other ownership proof</b><p>${esc(c.proof)}</p></div>${comparison}<form data-form="review" data-id="${id}">${evidenceChecklist}${select("Decision", "status", ["approved", "rejected"])}${area("Reason / verification note", "decision_note", "", 'required minlength="10" maxlength="600" placeholder="State what matched or why the claim is being rejected."')}<label class="check-label"><input type="checkbox" name="verified" required>I checked both ownership answers against the private notes and supporting evidence.</label>${errorBox}<button class="button" type="submit">Save review</button></form>`,
     "STAFF VERIFICATION",
   );
 }
-function handoverForm(id) {
+async function handoverForm(id) {
+  const {data}=await api("/api/claims");
+  const c=data.find(c=>c.id===Number(id));
+  if(!c)throw Error("Claim not found.");
+  const ready=identityReady(c);
   showDialog(
     "Confirm the actual handover",
-    `<p class="dialog-description">Only confirm after the claimant’s identity has been checked in person and the item has been physically released.</p><form data-form="handover" data-id="${id}"><label class="check-label"><input type="checkbox" name="confirmed" required>I verified the claimant’s identity and handed over the correct item.</label>${errorBox}<button class="button dark" type="submit">Mark safely returned</button></form>`,
+    `${identityNotice(c)}<p class="dialog-description">Verify the claimant's campus ID and release the correct item in person. Device verification confirms account access; it does not establish ownership.</p>${ready ? `<form data-form="handover" data-id="${id}">${c.identity_method==="demo" ? '<label class="check-label demo-state"><input type="checkbox" name="accept_demo" required>I acknowledge this is a DEMO simulation; no fingerprint was scanned.</label>' : ""}<label class="check-label"><input type="checkbox" name="confirmed" required>I checked the claimant's identity and physically handed over the correct item.</label>${errorBox}<button class="button dark" type="submit">Mark safely returned</button></form>` : '<p class="notice">Ask the claimant to sign in, open My claims and choose Verify pickup. Then reopen this form.</p>'}`,
     "COLLECTION CONFIRMATION",
   );
 }
+
 async function reportsView(filters = {}) {
   if (!staff())
     return empty(
@@ -361,6 +372,7 @@ document.addEventListener("click", async (event) => {
   const action = target.dataset.action,
     id = target.dataset.id;
   try {
+    if (await identity.action(action,id,target)) return;
     if (action === "login") auth();
     else if (action === "register") auth("register");
     else if (action === "logout") {
@@ -384,7 +396,7 @@ document.addEventListener("click", async (event) => {
     else if (action === "claim") await claim(id);
     else if (action === "qr") await qr(id);
     else if (action === "review") await review(id);
-    else if (action === "handover") handoverForm(id);
+    else if (action === "handover") await handoverForm(id);
     else if (action === "create-user") createUserForm();
     else if (action === "edit") {
       const item = await api("/api/items/" + id);
@@ -431,7 +443,7 @@ document.addEventListener("click", async (event) => {
     else if (action === "how")
       showDialog(
         "A rightful return, in four steps.",
-        `<div class="evidence"><b>1. Find the report</b><p>Search by category, location or description.</p></div><div class="evidence"><b>2. Share ownership details</b><p>Answer both private questions and explain how staff can verify your claim.</p></div><div class="evidence"><b>3. Staff verify the evidence</b><p>Approval reserves the item; a rejected claim includes a reason.</p></div><div class="evidence"><b>4. Collect at the campus office</b><p>Staff check your identity in person and confirm the actual handover.</p></div>`,
+        `<div class="evidence"><b>1. Find the report</b><p>Search by category, location or description.</p></div><div class="evidence"><b>2. Share ownership details</b><p>Answer both private questions and explain how staff can verify your claim.</p></div><div class="evidence"><b>3. Staff verify the evidence</b><p>Approval reserves the item; a rejected claim includes a reason.</p></div><div class="evidence"><b>4. Collect at the campus office</b><p>Verify your registered device in My claims, then staff check your identity and confirm handover.</p></div>`,
       );
   } catch (error) {
     notify(error.message);
@@ -453,6 +465,7 @@ document.addEventListener("submit", async (event) => {
   const submit = form.querySelector("[type=submit],button:not([type])");
   if (submit) submit.disabled = true;
   try {
+    if (await identity.submit(kind,data,form)) return;
     if (["login", "register"].includes(kind)) {
       const result = await send("/api/auth/" + kind, "POST", data);
       me = result.user;
@@ -486,21 +499,21 @@ document.addEventListener("submit", async (event) => {
       await mutate(
         "/api/claims/" + form.dataset.id,
         "PATCH",
-        { ...data, verified: form.elements.verified.checked },
+        { ...data, verified: form.elements.verified.checked, unique_detail_checked:form.elements.unique_detail_checked.checked, additional_proof_checked:form.elements.additional_proof_checked.checked, competing_claims_checked:form.elements.competing_claims_checked.checked },
         "Review saved.",
       );
     else if (kind === "handover")
       await mutate(
         "/api/claims/" + form.dataset.id + "/handover",
         "POST",
-        { confirmed: form.elements.confirmed.checked },
+        { confirmed: form.elements.confirmed.checked, accept_demo:form.elements.accept_demo?.checked === true },
         "Handover confirmed. Item safely returned.",
       );
     else if (kind === "user")
       await mutate("/api/admin/users", "POST", data, "Campus account created.");
   } catch (e) {
     if (error) {
-      error.textContent = e.message;
+      error.textContent = friendly(e);
       error.hidden = false;
       error.scrollIntoView({ block: "nearest" });
     } else notify(e.message);

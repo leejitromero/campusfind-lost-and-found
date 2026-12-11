@@ -8,6 +8,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
+    <script defer src="/vendor/webauthn.js"></script>
   </head>
   <body>
     <a href="#content" class="skip">Skip to content</a>
@@ -35,6 +36,7 @@
         ><button data-view="claims" class="nav" id="claims-nav">
           <span data-icon="shield"></span
           ><span id="claims-label">My claims</span></button
+        ><button data-view="identity" class="nav"><span data-icon="shield"></span>Identity check</button
         ><button data-view="reports" class="nav staff-only" hidden>
           <span data-icon="chart"></span>Aging report</button
         ><button data-view="users" class="nav admin-only" hidden>

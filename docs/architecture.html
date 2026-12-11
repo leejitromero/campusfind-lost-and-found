@@ -282,12 +282,20 @@
           </ol>
         </section>
       </div>
+      <section class="plain">
+        <h2>Pickup identity verification</h2>
+        <p>Staff compare private identifying details, supporting evidence and competing claims before approving ownership. If evidence is inconclusive, keep the claim pending.</p>
+        <p><strong>Claimant device ? WebAuthn challenge ? signature and user-verification checks ? 10-minute claim-bound pickup check ? staff ID check and handover ? consumed audit record.</strong></p>
+        <p>Fingerprint, face or PIN is controlled by the authenticator; biometric data never reaches CampusFind. A passkey confirms account/device access, not item ownership or the last person to touch an object.</p>
+        <p>Technical tables: identity_credentials, identity_challenges, release_checks and ownership_reviews. Public keys are stored; five-minute challenges expire and cannot be replayed. Release checks are consumed atomically with handover.</p>
+        <p>Local classroom simulation is explicitly marked DEMO ONLY and uses a password rather than a biometric scan. Production rejects simulations. Real physical fingerprint hardware remains dependent on a compatible device; automated tests use a Chromium virtual authenticator.</p>
+      </section>
       <section class="plain limitations">
         <h2>Limits & not built yet</h2>
         <p>
           Cloud photo uploads, outbound email and automated identity scoring are
           not built. Optional photo URLs remain external images. Staff
-          verification is a human decision, not guaranteed identity proof. Aging
+          ownership verification is a human decision. A registered device verifies account access, not guaranteed item ownership. Aging
           uses current item status at a selected age cutoff, not historical
           inventory reconstruction. Fictional seed data is marked simulated; it
           is not evidence of real campus returns.

@@ -1,3 +1,4 @@
+import {identityService} from "../src/services/identity.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -102,7 +103,7 @@ using(
     await reviewClaim(f.db, f.staff, a.id, {
       status: "approved",
       decision_note: "Ownership details match the private notes.",
-      verified: true,
+      verified: true, unique_detail_checked: true, additional_proof_checked: true, competing_claims_checked: true, evidence_type: "prior_photo",
     });
     assert.equal(
       (await f.db.get("SELECT status FROM items WHERE id=?", [item.id])).status,
@@ -116,12 +117,13 @@ using(
       reviewClaim(f.db, f.staff, a.id, {
         status: "rejected",
         decision_note: "Another detailed reason.",
-        verified: true,
+        verified: true, unique_detail_checked: true, additional_proof_checked: true, competing_claims_checked: true, evidence_type: "prior_photo",
       }),
       (e) => e.status === 409,
     );
+    await identityService({db:f.db,origin:"http://localhost:3000",allowDemo:true}).demoVerify(f.member,a.id,{password:TEST_PASSWORD,acknowledge_demo:true});
     assert.equal(
-      (await handover(f.db, f.staff, a.id, { confirmed: true })).status,
+      (await handover(f.db, f.staff, a.id, { confirmed: true, accept_demo:true }, {allowDemo:true})).status,
       "returned",
     );
     assert.equal(
@@ -143,7 +145,7 @@ using("simultaneous approvals cannot create two winners", async (f) => {
       reviewClaim(f.db, f.staff, c.id, {
         status: "approved",
         decision_note: "Confirmed against the private identifying notes.",
-        verified: true,
+        verified: true, unique_detail_checked: true, additional_proof_checked: true, competing_claims_checked: true, evidence_type: "prior_photo",
       }),
     ),
   );
@@ -174,7 +176,7 @@ using(
     await reviewClaim(f.db, f.staff, c.id, {
       status: "rejected",
       decision_note: "Details do not match the private evidence.",
-      verified: true,
+      verified: true, unique_detail_checked: true, additional_proof_checked: true, competing_claims_checked: true, evidence_type: "prior_photo",
     });
     assert.equal(
       (await f.db.get("SELECT status FROM items WHERE id=?", [item.id])).status,
@@ -189,14 +191,14 @@ using("staff cannot review or release their own claim", async (f) => {
     reviewClaim(f.db, f.secondStaff, c.id, {
       status: "approved",
       decision_note: "Verified details match the private note.",
-      verified: true,
+      verified: true, unique_detail_checked: true, additional_proof_checked: true, competing_claims_checked: true, evidence_type: "prior_photo",
     }),
     (e) => e.status === 403,
   );
   await reviewClaim(f.db, f.staff, c.id, {
     status: "approved",
     decision_note: "Verified details match the private note.",
-    verified: true,
+    verified: true, unique_detail_checked: true, additional_proof_checked: true, competing_claims_checked: true, evidence_type: "prior_photo",
   });
   await assert.rejects(
     handover(f.db, f.secondStaff, c.id, { confirmed: true }),
@@ -243,7 +245,7 @@ using(
       reviewClaim(f.db, f.staff, 999, {
         status: "approved",
         decision_note: "Verified identifying details.",
-        verified: true,
+        verified: true, unique_detail_checked: true, additional_proof_checked: true, competing_claims_checked: true, evidence_type: "prior_photo",
       }),
       (e) => e.status === 404,
     );

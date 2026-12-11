@@ -6,7 +6,7 @@ A Node.js campus workspace for found/lost reports, private ownership verificatio
 
 ## 2. Problem, objectives and intended users
 
-Scattered social-media posts make items hard to find and allow unsupported ownership claims. CampusFind provides searchable campus reports, two ownership questions, private evidence, staff decisions and unclaimed-item aging. Students and faculty use member accounts; security/office personnel use staff accounts; administrators manage access. Human staff still verify evidence and identity before actual release.
+Scattered social-media posts make items hard to find and allow unsupported ownership claims. CampusFind provides searchable campus reports, two ownership questions, private evidence, staff decisions and unclaimed-item aging. Students and faculty use member accounts; security/office personnel use staff accounts; administrators manage access. Human staff verify hidden identifying details and supporting proof, then the claimant verifies a registered passkey before physical release. A device check cannot establish ownership or identify the last person who touched an object.
 
 ## 3. Features and screenshots
 
@@ -98,7 +98,7 @@ All mutation bodies are JSON. Signed-in mutations also require `X-CSRF-Token` fr
 | DELETE `/api/items/:id` | Remove history-free open item | `{}` | 204 | Reporter or staff/admin |
 | POST `/api/items/:id/claims` | Private claim | `{answer_one,answer_two,proof}` | `{id,status:"pending",…}` | Signed in; not own report |
 | GET `/api/claims` | Claim records | — | `{data:[…]}` | Member own; staff/admin all |
-| PATCH `/api/claims/:id` | Ownership review | `{status:"approved" or "rejected",decision_note,verified:true}` | Reviewed claim | Staff/admin; not own claim |
+| PATCH `/api/claims/:id` | Ownership review | `{status,decision_note,verified:true,unique_detail_checked,additional_proof_checked,competing_claims_checked,evidence_type}` | Reviewed claim | Staff/admin; not own claim |
 | PATCH `/api/claims/:id/cancel` | Withdraw pending claim | `{}` | `{status:"cancelled"}` | Claimant only |
 | POST `/api/claims/:id/handover` | Confirm physical release | `{confirmed:true}` | `{status:"returned",…}` | Staff/admin; not to self |
 | GET `/api/reports/summary` | Operational counts | — | `{total,open,returned,pending,found}` | Staff/admin |
@@ -116,6 +116,32 @@ Example found-item body (fictional):
 ```
 
 Lost reports do not require ownership questions/notes and do not accept claims. Own report, duplicate claim, reviewed claim and non-open inventory checks run on the server. Admins cannot bypass the dedicated approval/handover transitions using a generic status patch. API integration tests start an actual ephemeral HTTP server and use fetch. A REST-client example is in [docs/api.http](docs/api.http); obtain cookies/token yourself, never commit a live token.
+
+### Fingerprint / device verification (new pickup step)
+
+**Ownership and identity are separate checks.** An ordinary scanner or passkey cannot read fingerprints left on a tumbler or identify its last handler. WebAuthn verifies control of the claimant account's registered credential; the device may use fingerprint, face or PIN. CampusFind cannot determine which modality was used and never stores biometric images/templates.
+
+**Normal flow:** found report ? private ownership questions + proof ? staff compares all claims ? staff approves/reserves ? claimant verifies registered device ? staff checks campus ID and hands over ? returned.
+
+- **Two identical descriptions:** both claims stay pending. Staff compare the hidden clue with the actual object and independently check an earlier photo, identifying receipt/serial record or other evidence. If inconclusive, keep pending and do not release. Approval requires all three review checks and a recorded evidence type; it remains a human decision, not automatic proof.
+- **Register:** sign in as the claimant ? Identity check ? device name + current password + consent ? Register fingerprint / passkey ? approve the OS/phone/security-key prompt. Prefer a personal phone on a shared PC. Register separately on localhost and live; passkeys are site-specific.
+- **Collect:** claimant opens My claims ? an approved claim ? Verify pickup ? Verify with fingerprint / passkey. Staff then reopen Confirm handover and check campus ID. Verification expires after **10 minutes**, is bound to one claim/account and is consumed once at handover. Reverify if expired.
+- **Unavailable/cancelled device:** no release is recorded. Try a compatible Edge/Chrome browser, HTTPS or `http://localhost:3000`, and a passkey-capable Windows Hello/phone/FIDO2 device. A generic USB reader needs its vendor SDK; raw latent fingerprints are outside scope. A compatible physical fingerprint reader has not been confirmed on this PC.
+- **Local classroom demo:** add `ALLOW_DEMO_VERIFICATION=true` to the private local `.env`, restart, then claimant ? Verify pickup ? Use demo simulation ? current password + explicit acknowledgment. Staff must acknowledge **DEMO ONLY** before handover. This simulates the step; it captures no fingerprint and makes no biometric match. Demo verification is disabled by default and always rejected in production/Vercel.
+- **Manage devices:** Identity check ? Remove ? current password; unused checks tied to that credential are invalidated. Up to five devices per account.
+- **Audit/security:** server verifies origin/RP, signature, user verification and counter; challenges expire after five minutes, are single-use and session/claim bound. Public keys and counters are stored; PINs/fingerprints remain on the authenticator. Existing owner/sample accounts, passwords and item/claim history are preserved by additive schema initialization.
+
+| Endpoint | Purpose | Access |
+|---|---|---|
+| GET `/api/identity` | Own registered device names and demo availability | Signed in |
+| POST `/api/identity/register/options` | Start registration with `{name,password}` | Signed in; current password |
+| POST `/api/identity/register/verify` | Verify `{challenge_id,response}` | Same user/session |
+| DELETE `/api/identity/devices/:credentialId` | Remove own device with `{password}` | Owner only |
+| POST `/api/claims/:id/identity/options` | Start device check | Approved claim's claimant |
+| POST `/api/claims/:id/identity/verify` | Verify signed response | Same claimant/session/claim |
+| POST `/api/claims/:id/identity/demo` | Explicit password-based simulation | Claimant; local demo only |
+
+Implementation: [identity service](src/services/identity.js), [browser UI](public/identity.js), [schema](src/db/schema.sql), [verification tests](test/identity.test.js). Official references: [SimpleWebAuthn](https://simplewebauthn.dev/docs/packages/server), [WebAuthn specification](https://www.w3.org/TR/webauthn-3/).
 
 ## 8. External APIs
 
@@ -169,7 +195,7 @@ erDiagram
   USERS ||--o{ SESSIONS : signs_in
 ```
 
-Main tables: **users**, **items**, **claims**. Runtime tables: sessions (expiring hashed tokens), migrations (seed checkpoints). Foreign keys and the partial unique index `one_approved_claim` protect references and one-winner ownership. A write transaction serializes review/reservation/competing-claim rejection. Posted claim history is preserved; only open history-free items may be edited/deleted.
+Main tables: **users**, **items**, **claims**. Runtime tables: sessions (expiring hashed tokens), migrations (seed checkpoints), identity_credentials (public keys), identity_challenges (expiring single-use challenges), release_checks (pickup audit) and ownership_reviews (staff evidence checklist). These technical tables are populated by actual actions, not fictional biometric fixtures. Foreign keys and the partial unique index `one_approved_claim` protect references and one-winner ownership. A write transaction serializes review/reservation/competing-claim rejection. Posted claim history is preserved; only open history-free items may be edited/deleted.
 
 Run **npm run seed** explicitly against the intended database. It is repeat-safe and additive; reserved sample-email collisions abort/roll back instead of overwriting accounts. A completed repeat never duplicates or refills data. Do not delete the database to clean the Explorer view.
 
@@ -182,7 +208,7 @@ Run **npm run seed** explicitly against the intended database. It is repeat-safe
 | items | 40: 32 found, 8 lost |
 | claims | 20: 4 approved, 4 returned, 4 rejected, 8 pending |
 
-Test logins: `member01@campus.example`, `staff01@campus.example`, `admin01@campus.example` (through 20 for each role). Passwords are in the private account file; no reusable passwords are built into source or README. The owner uses `admin@campus.local` and its private owner file. All sample names and details are made up; developer credits are actual supplied names. The separate cloud database now also has 61 users, 40 items and 20 claims, with integrity and repeat-seed verification: [cloud-results.json](docs/cloud-results.json). [Actual cloud service checks](docs/cloud-flow-results.json) cover roles, approval/handover and rollback with cleaned temporary fixtures. The public Vercel app also passed actual hosted browser checks: [live-browser-results.json](docs/live-browser-results.json). Four existing logins (member, staff, sample admin and owner) and online role permissions were verified separately in [deployment-results.json](docs/deployment-results.json).
+Test logins: `member01@campus.example`, `staff01@campus.example`, `admin01@campus.example` (through 20 for each role). Passwords are in the private account file; no reusable passwords are built into source or README. The owner uses `admin@campus.local` and its private owner file. All sample names and details are made up; developer credits are actual supplied names. The initial cloud seed contained 61 users, 40 items and 20 claims; presentation additions may increase these totals. Historical integrity and repeat-seed verification: [cloud-results.json](docs/cloud-results.json). [Actual cloud service checks](docs/cloud-flow-results.json) cover roles, approval/handover and rollback with cleaned temporary fixtures. The public Vercel app also passed actual hosted browser checks: [live-browser-results.json](docs/live-browser-results.json). Four existing logins (member, staff, sample admin and owner) and online role permissions were verified separately in [deployment-results.json](docs/deployment-results.json). These deployment reports predate the device-verification enhancement; current local identity evidence is in [browser-results.json](docs/browser-results.json), [identity-demo-results.json](docs/identity-demo-results.json) and [identity-migration-results.json](docs/identity-migration-results.json).
 
 ## 12. Testing and evidence
 
@@ -194,7 +220,7 @@ npm run browser
 npm audit
 ```
 
-**55 tests passed** locally, including remote stream expiry, transaction stream isolation and no blind write retries. GitHub CI runs Node 22/24 on the review branch; see [Actions](https://github.com/leejitromero/campusfind-lost-and-found/actions). The fix is on a review branch awaiting genuine peer review. Tests use node:test: real production validators; positive/invalid/boundary dates/lengths/aging; async resolved/rejected operations; privacy/roles; HTTP status/JSON contracts; duplicate/self claims; competing approvals; review/handover distinction; transaction rollback; hashed passwords; CSV injection escaping; repeat-safe seeding; mocked QR timeout/failure/cache paths. External services are mocked in unit tests. Tests create isolated in-memory databases and HTTP test ports, never change the operational database.
+**73 tests passed** locally, including remote stream expiry, transaction stream isolation and no blind write retries. GitHub CI runs Node 22/24 on the review branch; see [Actions](https://github.com/leejitromero/campusfind-lost-and-found/actions). The fix is on a review branch awaiting genuine peer review. Tests use node:test: real production validators; positive/invalid/boundary dates/lengths/aging; async resolved/rejected operations; privacy/roles; HTTP status/JSON contracts; duplicate/self claims; competing approvals; review/handover distinction; transaction rollback; hashed passwords; CSV injection escaping; repeat-safe seeding; mocked QR timeout/failure/cache paths. External services are mocked in unit tests. Tests create isolated in-memory databases and HTTP test ports, never change the operational database.
 
 Actual output: [test-results.txt](docs/test-results.txt). [Browser results](docs/browser-results.json): 25 populated page/viewport checks (320/390/768/1280/1440), new faculty registration/login, found report, private claim, staff approval, actual handover, edit/delete, report/CSV and logout; zero JavaScript errors on the successful run. Node Playwright uses installed Edge; change its channel if another browser is used. Browser automation and visual inspection do not certify full accessibility compliance.
 
@@ -222,7 +248,7 @@ Accepted prompt/source: [ai-slop/PROMPT.md](ai-slop/PROMPT.md). This intentional
 | Accessibility | Unlabeled input; no focus design | Labels, semantic landmarks, native dialogs, focus and reduced motion |
 | Responsiveness | 1100px minimum width | Phone drawer, stacked forms and contained tables |
 | Performance | Placeholder records | Async work, local worker DB, cache and lazy images |
-| Tests | Same six tests: 1 pass / 5 fail | Same six pass; full 55 tests pass |
+| Tests | Same six tests: 1 pass / 5 fail | Same six pass; full 73 tests pass |
 | Documentation | No usage or operating guide | Complete README, architecture, evidence and Taglish guide |
 
 Actual same-test outputs: [before](docs/comparison-before.txt) / [after](docs/comparison-after.txt), run by scripts/compare.js against both claimFields implementations. It does not claim the whole app existed in the baseline.
