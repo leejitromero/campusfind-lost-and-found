@@ -163,7 +163,7 @@ Implementation: [identity service](src/services/identity.js), [browser UI](publi
 
 The case-specific API table suggests goQR; [free API catalog](https://free-apis.github.io/) is the supplied course directory. [goQR terms](https://goqr.me/api/doc/create-qr-code/#general_notes) permit integration but reserve blocking of abusive requests; contact the provider for sustained high traffic. Only the public item URL is sent, never ownership answers or private notes. QR failure shows a friendly message and direct item link; no fake QR success. The actual Node browser check received a live provider PNG after an initial transient outage; automated unit tests mock all external calls.
 
-A QR identifies a report, not a rightful owner. No payments are collected, so payment-provider integration is **not applicable** to CS-02. Cloudinary uploads and outbound email are optional future work, not implemented claims.
+A QR identifies a report, not a rightful owner. No payments are collected, so payment-provider integration is **not applicable** to CS-02. Device photos use the existing SQLite/Turso database; an optional future Cloudinary/object-storage adapter and outbound email are not implemented.
 
 ## 9. Installation and run
 
@@ -231,7 +231,7 @@ npm run browser
 npm audit
 ```
 
-**73 tests passed** locally, including remote stream expiry, transaction stream isolation and no blind write retries. GitHub CI runs Node 22/24 on the review branch; see [Actions](https://github.com/leejitromero/campusfind-lost-and-found/actions). The fix is on a review branch awaiting genuine peer review. Tests use node:test: real production validators; positive/invalid/boundary dates/lengths/aging; async resolved/rejected operations; privacy/roles; HTTP status/JSON contracts; duplicate/self claims; competing approvals; review/handover distinction; transaction rollback; hashed passwords; CSV injection escaping; repeat-safe seeding; mocked QR timeout/failure/cache paths. External services are mocked in unit tests. Tests create isolated in-memory databases and HTTP test ports, never change the operational database.
+**81 tests passed** locally, including remote stream expiry, transaction stream isolation and no blind write retries. GitHub CI runs Node 22/24 on the review branch; see [Actions](https://github.com/leejitromero/campusfind-lost-and-found/actions). The fix is on a review branch awaiting genuine peer review. Tests use node:test: real production validators; positive/invalid/boundary dates/lengths/aging; async resolved/rejected operations; privacy/roles; HTTP status/JSON contracts; duplicate/self claims; competing approvals; review/handover distinction; transaction rollback; hashed passwords; CSV injection escaping; repeat-safe seeding; mocked QR timeout/failure/cache paths. External services are mocked in unit tests. Tests create isolated in-memory databases and HTTP test ports, never change the operational database.
 
 Actual output: [test-results.txt](docs/test-results.txt). [Browser results](docs/browser-results.json): 25 populated page/viewport checks (320/390/768/1280/1440), new faculty registration/login, found report, private claim, staff approval, actual handover, edit/delete, report/CSV and logout; zero JavaScript errors on the successful run. Node Playwright uses installed Edge; change its channel if another browser is used. Browser automation and visual inspection do not certify full accessibility compliance.
 
@@ -259,7 +259,7 @@ Accepted prompt/source: [ai-slop/PROMPT.md](ai-slop/PROMPT.md). This intentional
 | Accessibility | Unlabeled input; no focus design | Labels, semantic landmarks, native dialogs, focus and reduced motion |
 | Responsiveness | 1100px minimum width | Phone drawer, stacked forms and contained tables |
 | Performance | Placeholder records | Async work, local worker DB, cache and lazy images |
-| Tests | Same six tests: 1 pass / 5 fail | Same six pass; full 73 tests pass |
+| Tests | Same six tests: 1 pass / 5 fail | Same six pass; full 81 tests pass |
 | Documentation | No usage or operating guide | Complete README, architecture, evidence and Taglish guide |
 
 Actual same-test outputs: [before](docs/comparison-before.txt) / [after](docs/comparison-after.txt), run by scripts/compare.js against both claimFields implementations. It does not claim the whole app existed in the baseline.

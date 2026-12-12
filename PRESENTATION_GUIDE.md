@@ -55,7 +55,7 @@ Mas mataas ang admin kaysa staff sa account management. Hindi puwedeng gawing ad
 ### A. Report an item
 
 1. Signed-in user → **Report an item**.
-2. Choose **found** o **lost**, category, location, found/last-seen date, title at public description. Optional ang HTTPS photo URL.
+2. Choose **found** o **lost**, category, location, found/last-seen date, title at public description. Optional ang device photo upload (JPEG/PNG/WebP, up to 5 MB) o HTTPS photo URL; may preview at remove/replace.
 3. Found item: ilagay ang dalawang questions at **Private verification / custody notes**. Example question: “What is written on the inside label?” Ang expected identifying detail ay sa private notes, hindi public description.
 4. **Publish report**. Open ang initial item status. For actual property, follow the campus office's custody procedure; the app does not physically collect items.
 5. Existing history-free item: **View item → Edit report**; **Save changes**. **Delete report** is allowed only if open and walang claim history. Staff may archive open items after pending reviews are resolved.
@@ -98,7 +98,7 @@ Mas mataas ang admin kaysa staff sa account management. Hindi puwedeng gawing ad
 - A unique approved/returned claim per item is also enforced by the database.
 - Password hashes are stored in SQL. Private generated credentials stay outside Git/ZIP.
 - Session cookie is HttpOnly/SameSite; signed-in changes need a CSRF token. Frontend hiding alone is not access control; backend checks every protected route.
-- No payments, cloud photo uploads, automatic email or automatic identity proof are claimed. Photo URLs are optional; illustrations are placeholders for missing photos, not actual item evidence.
+- No payments, automatic email or automatic ownership proof are claimed. Device uploads are compressed and saved in local SQLite or live Turso; photo URLs and no-photo reports also work. Illustrations are placeholders for missing photos, not actual item evidence.
 - Separate local SQLite and hosted Turso records; do not expect localhost data to automatically appear online.
 - Samples are loaded explicitly with `npm run seed`; rerun does not duplicate/reset records. Never delete the DB to clean the folder.
 
