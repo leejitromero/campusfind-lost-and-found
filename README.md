@@ -10,7 +10,7 @@ Scattered social-media posts make items hard to find and allow unsupported owner
 
 ## 3. Features and screenshots
 
-- Found/lost posting with category, campus location, date, public description and optional HTTPS photo URL.
+- Found/lost posting with category, campus location, date, public description and optional device photo upload or HTTPS photo URL.
 - Search by title/description/code and filter by report type, category, location and status.
 - Two ownership answers plus supporting proof. Private custody notes never appear in public/unrelated member responses.
 - Staff approval/rejection with explicit verification and reason; approval reserves one item and rejects competing pending claims.
@@ -78,6 +78,16 @@ Application flow: `public/app.js` → `src/routes.js` → `src/services/*` → `
 
 Paths without a folder above are under `src/utils/`, `src/services/` or `src/db/` as named. The functions operate in normal app flows, not a standalone syllabus demo.
 
+### Optional item photos
+
+- Report an item or edit a history-free report: **Choose photo from your device**, check the preview, then publish/save; **Remove photo** clears it.
+- JPEG, PNG and still WebP, up to 5 MB / 20 megapixels at the picker; a photo URL or no photo also works.
+- The browser resizes before sending `image_upload: {base64: "..."}` with the item POST/PUT (decoded upload limit 2 MiB; item JSON limit 3 MiB).
+- The server validates actual image bytes, re-encodes to JPEG, applies orientation, removes EXIF, bounds the longest side to 1280px and stored size to 256 KiB.
+- `item_photos` stores compressed JPEG content as base64 text, atomically with its item in local SQLite / hosted Turso; Vercel filesystem writes and additional storage credentials are unnecessary.
+- The app returns `/media/items/<uuid>.jpg`; normal report access rules still protect editing, claim history and deletion. Photos are public, so keep ownership clues private.
+- Replacements/removal/deletion clean up the previous database photo. This is bounded classroom storage; high-volume media should use an object store.
+
 ## 7. RESTful API
 
 All mutation bodies are JSON. Signed-in mutations also require `X-CSRF-Token` from `GET /api/auth/me`. Errors consistently return `{ "error": "Useful message" }`. Codes: 200 read/update/login, 201 create, 204 delete/logout, 400 validation, 401 unsigned/bad credentials, 403 permission/CSRF, 404 missing, 409 conflict/history, 413 oversized body, 429 sign-in throttle, 500 unexpected failure, 503 external/service unavailable.
@@ -92,8 +102,8 @@ All mutation bodies are JSON. Signed-in mutations also require `X-CSRF-Token` fr
 | POST `/api/auth/logout` | Delete session | `{}` | 204 | Signed in |
 | GET `/api/items` | Search/filter | `q,report_type,category,location,status,mine` | `{data:[{id,title,status}],total:40}` | Public; mine uses session |
 | GET `/api/items/:id` | Item details | ID | `{id,code,title,…,can_edit}` | Public; private notes only staff/reporter |
-| POST `/api/items` | Publish report | Item body below | `{id,code,status:"open",…}` | Signed in |
-| PUT `/api/items/:id` | Edit history-free report | Full item body | Updated item | Reporter or staff/admin |
+| POST `/api/items` | Publish report | Item body below; optional `image_upload` | `{id,code,status:"open",…}` | Signed in |
+| PUT `/api/items/:id` | Edit history-free report | Full item body; optional `image_upload` | Updated item | Reporter or staff/admin |
 | PATCH `/api/items/:id` | Archive open item | `{status:"archived"}` | Archived item | Staff/admin |
 | DELETE `/api/items/:id` | Remove history-free open item | `{}` | 204 | Reporter or staff/admin |
 | POST `/api/items/:id/claims` | Private claim | `{answer_one,answer_two,proof}` | `{id,status:"pending",…}` | Signed in; not own report |
@@ -104,6 +114,7 @@ All mutation bodies are JSON. Signed-in mutations also require `X-CSRF-Token` fr
 | GET `/api/reports/summary` | Operational counts | — | `{total,open,returned,pending,found}` | Staff/admin |
 | GET `/api/reports/aging` | Current aging inventory | `cutoff=YYYY-MM-DD&minimum=30` | `{data,total,buckets,cutoff,minimum}` | Staff/admin |
 | GET `/api/reports/aging.csv` | CSV export | Same filters | CSV attachment | Staff/admin |
+| GET `/media/items/:filename` | Uploaded photo | UUID filename | Validated JPEG; 404 if absent | Public |
 | GET `/api/items/:id/qr` | Backend QR integration | ID | PNG, `X-QR-Source: live/cache` | Public |
 | GET `/api/admin/users` | Account list | — | `{data:[{id,name,email,role,active}]}` | Admin |
 | POST `/api/admin/users` | Create authorized account | `{name,email,password,role,affiliation}` | New safe user | Admin |

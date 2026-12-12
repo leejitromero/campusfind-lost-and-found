@@ -87,7 +87,11 @@ export async function createApp(options = {}) {
       },
     }),
   );
-  app.use(express.json({ limit: "32kb", strict: true }));
+  // Only item writes accept the bounded base64 photo payload.
+  app.use((req, res, next) => {
+    const itemWrite = /^(POST|PUT)$/.test(req.method) && /^\/api\/items(?:\/[1-9]\d*)?$/.test(req.path);
+    return express.json({ limit: itemWrite ? "3mb" : "32kb", strict: true })(req, res, next);
+  });
   app.use(
     "/api",
     sessions({ db, secret, origin }),
@@ -103,6 +107,13 @@ export async function createApp(options = {}) {
   app.use("/api", (req, res) =>
     res.status(404).json({ error: "API endpoint not found." }),
   );
+  app.get("/media/items/:filename", async (req, res) => {
+    const match = /^([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\.jpg$/.exec(req.params.filename);
+    const photo = match && await db.get("SELECT p.content_base64 FROM item_photos p JOIN items i ON i.id=p.item_id WHERE p.id=? AND i.image_url=?", [match[1], `/media/items/${req.params.filename}`]);
+    if (!photo) return res.status(404).set("Cache-Control", "no-store").json({ error: "Photo not found." });
+    res.set({ "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600", "Content-Disposition": "inline" })
+      .send(Buffer.from(photo.content_base64, "base64"));
+  });
   app.get("/architecture", (req, res) =>
     res.sendFile(path.join(ROOT, "docs/architecture.html")),
   );

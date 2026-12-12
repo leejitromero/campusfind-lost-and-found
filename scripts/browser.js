@@ -28,10 +28,13 @@ const context = await browser.newContext({
   }),
   page = await context.newPage();
 const errors = [],
-  checks = [];
+  checks = [], dependencyWarnings = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (msg) => {
-  if (msg.type() === "error") errors.push(msg.text());
+  if (msg.type() !== "error") return;
+  if (msg.text().includes("503") && /\/api\/items\/\d+\/qr$/.test(msg.location().url)) {
+    dependencyWarnings.push("Live QR provider returned 503; the item-link fallback was shown.");
+  } else errors.push(msg.text());
 });
 const screenshot = async (name) => {
   await page.locator(".item-card img").evaluateAll((images) => Promise.all(images.map((image) => { image.loading = "eager"; return image.decode(); })));
@@ -91,12 +94,25 @@ try {
   await page
     .getByLabel("Private verification / custody notes")
     .fill("Only the owner knows the stitched code BROWSER-2849 inside.");
+  await page.locator('#photo_file').setInputFiles('public/photos/lost-tumbler.png');
+  await page.locator('.photo-preview img').evaluate(img => img.decode());
+  assert.equal(await page.locator('#image_url').isDisabled(), true);
+  await page.screenshot({path:'docs/evidence/photo-upload-desktop.png',fullPage:true});
+  const uploadReply = page.waitForResponse(r => new URL(r.url()).pathname === '/api/items' && r.request().method() === 'POST');
   await page
     .getByRole("button", { name: "Publish report", exact: true })
     .click();
   await page
     .getByRole("heading", { name: "Find what you’re looking for." })
     .waitFor();
+  const uploadedItem = await (await uploadReply).json();
+  assert.match(uploadedItem.image_url, /^\/media\/items\//);
+  const storedPhoto = await context.request.get(base + uploadedItem.image_url);
+  assert.equal(storedPhoto.status(),200);
+  assert.equal(storedPhoto.headers()['content-type'],'image/jpeg');
+  assert.ok((await storedPhoto.body()).length <= 256*1024);
+  await page.reload(); await ready();
+  checks.push('Device photo (>2 MB original) previews, compresses, publishes and reloads as a database JPEG');
   let item = page
     .locator(".item-card")
     .filter({ hasText: "Browser verified campus bag" });
@@ -293,6 +309,25 @@ try {
   await screenshot("architecture-dark");
   await page.goto(base);
   await ready();
+  await page.goto(`${base}/?view=report`); await ready();
+  await page.locator('#photo_file').setInputFiles({name:'unsafe.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg/>')});
+  await page.getByText('Choose a JPEG, PNG or WebP photo.',{exact:true}).waitFor();
+  assert.equal(await page.locator('#photo_file').evaluate(el=>el.files.length),0);
+  await page.locator('#photo_file').setInputFiles({name:'large.png',mimeType:'image/png',buffer:Buffer.alloc(5*1024*1024+1)});
+  await page.getByText('Photo must be 5 MB or smaller.',{exact:true}).waitFor();
+  await page.locator('#photo_file').setInputFiles('public/photos/lost-wallet.png');
+  await page.locator('.photo-preview img').evaluate(img=>img.decode());
+  await page.getByRole('button',{name:'Remove photo',exact:true}).click();
+  assert.equal(await page.locator('#image_url').isDisabled(),false);
+  assert.equal(await page.locator('#image_url').inputValue(),'');
+  assert.equal(await page.locator('.photo-preview').isVisible(),false);
+  checks.push('Unsafe/oversized device files are rejected; remove photo clears the preview and restores optional URL');
+  await page.locator('#photo_file').setInputFiles('public/photos/lost-fan.png');
+  await page.locator('.photo-preview img').evaluate(img=>img.decode());
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:'docs/evidence/photo-upload-mobile.png',fullPage:true});
+  checks.push('Photo picker and preview fit a 390px phone screen without page overflow');
   for (const width of [320, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: width < 700 ? 844 : 1000 });
     for (const route of ["home", "items", "report", "claims", "reports", "identity"]) {
@@ -352,6 +387,7 @@ try {
     status: errors.length ? "FAIL" : "PASS",
     checks,
     errors,
+    dependencyWarnings,
     data_scope: "Isolated in-memory SQLite; no operational data changed.",
     external_qr: qrStatus,
   };

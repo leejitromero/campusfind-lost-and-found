@@ -3,17 +3,21 @@
   "checks": [
     "Six supplied item photos load in the home gallery without broken images",
     "Public search uses real title/category/location data",
+    "Device photo (>2 MB original) previews, compresses, publishes and reloads as a database JPEG",
     "Staff posts a found item with two ownership questions and private notes",
     "New faculty account registers, signs in immediately and sees only its own private claim",
     "Real WebAuthn registration, user verification and claim-bound assertion succeed using a test virtual authenticator",
     "Real assertion replay and a tampered cryptographic signature are rejected by the HTTP API",
     "Private staff review approves one claim, reserves the item, then confirms actual handover",
     "Actual UI edit/delete for a history-free report",
+    "Unsafe/oversized device files are rejected; remove photo clears the preview and restores optional URL",
+    "Photo picker and preview fit a 390px phone screen without page overflow",
     "30 populated page/viewport checks at 320,390,768,1280,1440px",
     "Actual external QR check: QR ready · live",
     "Sign out removes access to private records"
   ],
   "errors": [],
+  "dependencyWarnings": [],
   "data_scope": "Isolated in-memory SQLite; no operational data changed.",
   "external_qr": "QR ready · live"
 }

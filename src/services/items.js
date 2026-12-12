@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { preparePhoto, savePhoto } from "./photos.js";
 import {
   fail,
   itemFields,
@@ -18,13 +19,20 @@ export const publicItem = (row) =>
 export async function createItem(db, user, data) {
   const f = itemFields(data),
     code = "CF-" + randomBytes(4).toString("hex").toUpperCase();
-  const r = await db.run(
+  const photo = await preparePhoto(data.image_upload);
+  return db.transaction(async (tx) => {
+  const r = await tx.run(
     "INSERT INTO items(code,report_type,title,category,description,location,date_reported,image_url,question_one,question_two,verification_notes,reporter_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
     [code, ...Object.values(f), user.id],
   );
-  return publicItem(await db.get("SELECT * FROM items WHERE id=?", [r.id]));
+  await savePhoto(tx, r.id, f, photo);
+  await tx.run("UPDATE items SET image_url=? WHERE id=?", [f.image_url, r.id]);
+  return publicItem(await tx.get("SELECT * FROM items WHERE id=?", [r.id]));
+  });
 }
 export async function editItem(db, user, itemId, data) {
+  const f = itemFields(data);
+  const photo = await preparePhoto(data.image_upload);
   return db.transaction(async (tx) => {
     const old = await tx.get("SELECT * FROM items WHERE id=?", [itemId]);
     fail(!old, 404, "Item not found.");
@@ -39,7 +47,7 @@ export async function editItem(db, user, itemId, data) {
       409,
       "Items with claim history cannot be edited.",
     );
-    const f = itemFields(data);
+    await savePhoto(tx, itemId, f, photo, old.image_url);
     await tx.run(
       "UPDATE items SET report_type=?,title=?,category=?,description=?,location=?,date_reported=?,image_url=?,question_one=?,question_two=?,verification_notes=? WHERE id=?",
       [...Object.values(f), itemId],

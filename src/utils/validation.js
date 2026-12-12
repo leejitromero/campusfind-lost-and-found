@@ -107,9 +107,9 @@ export function itemFields(data) {
     typeof data.image_url === "string" ? data.image_url.trim() : "";
   fail(
     image_url.length > 500 ||
-      (image_url && !bundledPhotos.has(image_url) && !/^https:\/\/[a-z0-9.-]+(?:\/[\S]*)?$/i.test(image_url)),
+      (image_url && !bundledPhotos.has(image_url) && !/^\/media\/items\/[a-f0-9-]{36}\.jpg$/.test(image_url) && !/^https:\/\/[a-z0-9.-]+(?:\/[\S]*)?$/i.test(image_url)),
     400,
-    "Photo URL must be a valid HTTPS URL or an existing bundled sample photo (up to 500 characters).",
+    "Photo URL must be an HTTPS link or this report's existing photo (up to 500 characters).",
   );
   return {
     report_type,
